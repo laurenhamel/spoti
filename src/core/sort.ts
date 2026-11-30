@@ -1,19 +1,19 @@
 import { type ActionHandler } from "../types/action";
 import { type SpotiOptions } from "../types/configuration";
+import { type LibraryFile } from "../types/library";
 import { mergeOptions } from "../utils/action";
+import { getConfigurationKey } from "../utils/configuration";
 import { reportDry } from "../utils/console";
 import { Format } from "../utils/format";
 import { Library } from "../utils/library";
 import { Progress } from "../utils/progress";
-import chalk from "chalk";
 import { pool } from "../utils/promise";
 import { parseGenres } from "../utils/tags";
-import { getConfigurationKey } from "../utils/configuration";
+import chalk from "chalk";
+import { globSync } from "glob";
 import { every, trim, trimStart } from "lodash-es";
-import { existsSync, renameSync, mkdirSync, statSync  } from 'node:fs';
-import { type LibraryFile } from "../types/library";
+import { existsSync, renameSync, mkdirSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, sep } from "node:path";
-import { globSync } from 'glob';
 
 export type SortArguments = [string, string?];
 
@@ -29,10 +29,10 @@ const SORT_DEFAULTS: SortOptions = {
 };
 
 const ADDITIONAL_PLACEHOLDERS: `{${string}}`[] = [
-  '{created}',
-  '{created-year}',
-  '{created-month}',
-  '{created-date}',
+  "{created}",
+  "{created-year}",
+  "{created-month}",
+  "{created-date}",
 ];
 
 export const sort: ActionHandler<SortArguments, SortOptions> = async <
@@ -42,12 +42,15 @@ export const sort: ActionHandler<SortArguments, SortOptions> = async <
   file?: string,
   config?: TOptions
 ) => {
-  if (!Format.valid(format, ADDITIONAL_PLACEHOLDERS)) throw new Error('Invalid format.');
+  if (!Format.valid(format, ADDITIONAL_PLACEHOLDERS))
+    throw new Error("Invalid format.");
 
-  if (!format.includes(sep)) throw new Error('Format must include at least one folder.');
+  if (!format.includes(sep))
+    throw new Error("Format must include at least one folder.");
 
-  if (!format.endsWith(Format.FILE)) throw new Error(`Format must end with '${Format.FILE}'.`);
-  
+  if (!format.endsWith(Format.FILE))
+    throw new Error(`Format must end with '${Format.FILE}'.`);
+
   const options = await mergeOptions(SORT_DEFAULTS, config);
   const manifest = await Library.manifest(file, options);
 
@@ -96,34 +99,34 @@ export const sort: ActionHandler<SortArguments, SortOptions> = async <
     return handler;
   })();
 
-  const delimiter = await getConfigurationKey('tags.genreDelimiter');
+  const delimiter = await getConfigurationKey("tags.genreDelimiter");
 
   const parse = async (file: LibraryFile): Promise<Record<string, unknown>> => {
     const { tags, duration, id } = await file.metadata();
     const { birthtime } = statSync(file.file);
-    const artists = tags.artist?.split(',').map(trim) ?? [];
+    const artists = tags.artist?.split(",").map(trim) ?? [];
     const artist = artists[0];
     const genres = parseGenres(tags.genre, delimiter);
     const genre = genres[0];
-    const ext = trimStart(extname(file.file), '.');
-    const created = birthtime.toLocaleDateString().replaceAll('/', '-');
-    
+    const ext = trimStart(extname(file.file), ".");
+    const created = birthtime.toLocaleDateString().replaceAll("/", "-");
+
     return {
       ...tags,
-      'album-artists': artists,
-      'album-artist': artist,
+      "album-artists": artists,
+      "album-artist": artist,
       artists,
       artist,
       created,
-      'created-year': birthtime.getFullYear(),
-      'created-month': birthtime.getMonth(),
-      'created-date': birthtime.getDate(),
+      "created-year": birthtime.getFullYear(),
+      "created-month": birthtime.getMonth(),
+      "created-date": birthtime.getDate(),
       duration,
       ext,
       genres,
       genre,
       id,
-      file: file.file
+      file: file.file,
     };
   };
 
@@ -145,7 +148,7 @@ export const sort: ActionHandler<SortArguments, SortOptions> = async <
       const files = new Set<string>([actual]);
       const base = basename(actual, extname(actual));
 
-      globSync(`*(.|._)${base}.*`, { nodir: true }).forEach(file => {
+      globSync(`*(.|._)${base}.*`, { nodir: true }).forEach((file) => {
         files.add(file);
       });
 

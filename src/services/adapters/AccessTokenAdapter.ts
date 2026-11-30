@@ -101,7 +101,6 @@ export default class AccessTokenAdapter<
 
     this.refreshing = (async () => {
       try {
-
         const response = await fetch(this.url, {
           method: "POST",
           body: this.body,

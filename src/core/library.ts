@@ -37,9 +37,7 @@ export const library: ActionHandler<LibraryArguments, LibraryOptions> = async <
 
   const details: Record<string, Primitive> = {};
 
-  await reportManifest(manifest, options, details, () =>
-    progress.increment()
-  );
+  await reportManifest(manifest, options, details, () => progress.increment());
 
   progress.done();
 };

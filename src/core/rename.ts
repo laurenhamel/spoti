@@ -9,7 +9,7 @@ import { Progress } from "../utils/progress";
 import { searchSongs } from "../utils/search";
 import chalk from "chalk";
 import { map } from "lodash-es";
-import { renameSync } from 'node:fs';
+import { renameSync } from "node:fs";
 
 export type RenameArguments = [string?];
 
@@ -36,15 +36,15 @@ export const rename: ActionHandler<RenameArguments, RenameOptions> = async <
     color: chalk.blue,
   });
 
-  const items = map(index, 'track').map((item) => ({ item })) as Spotify.Item[];
+  const items = map(index, "track").map((item) => ({ item })) as Spotify.Item[];
   const results = await searchSongs(items, options);
   const targets = prepareTracks(map(index, "track"), results, options);
 
   const progress = new Progress({
-      label: "Renaming",
-      total: targets.length,
-      color: chalk.blue,
-    });
+    label: "Renaming",
+    total: targets.length,
+    color: chalk.blue,
+  });
 
   const skipped = (() => {
     const files: string[] = [];

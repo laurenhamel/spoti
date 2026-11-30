@@ -1,9 +1,6 @@
 import { Spotify } from "../models";
 import { type SpotiOptions } from "../types/configuration";
-import {
-  type LibraryFile,
-  type LibraryMetadata,
-} from "../types/library";
+import { type LibraryFile, type LibraryMetadata } from "../types/library";
 import { type SearchResult } from "../types/search";
 import {
   type SpotifyTypeStringifier,
@@ -14,8 +11,8 @@ import { sortByKeys } from "./helpers";
 import { Library } from "./library";
 import chalk from "chalk";
 import Table from "cli-table3";
-import diff, { type Difference } from "microdiff";
 import { map, padStart } from "lodash-es";
+import diff, { type Difference } from "microdiff";
 import { type Tags } from "node-id3";
 import { type Primitive } from "type-fest";
 import window from "window-size";
@@ -309,8 +306,7 @@ function normalizeTags(tags: Tags = {}): Record<string, unknown> {
         const normalized: Record<string, unknown> = {};
 
         for (const item of value ?? []) {
-          normalized[item.ownerIdentifier] =
-            stringifyBuffer(item.identifier);
+          normalized[item.ownerIdentifier] = stringifyBuffer(item.identifier);
         }
 
         result[key] = sortByKeys(normalized);
@@ -362,11 +358,7 @@ function stringifyTagsDiff<TOptions extends SpotiOptions>(
   return changes
     .map((change) => {
       const path = change.path
-        .map((part) =>
-          typeof part === "number"
-            ? `[${part}]`
-            : `.${part}`
-        )
+        .map((part) => (typeof part === "number" ? `[${part}]` : `.${part}`))
         .join("")
         .replace(/^\./, "");
 
@@ -378,8 +370,12 @@ function stringifyTagsDiff<TOptions extends SpotiOptions>(
           return chalk.red(`- ${path}: ${JSON.stringify(change.oldValue)}\n`);
         }
         case "CHANGE": {
-          const before = chalk.red(`- ${path}: ${JSON.stringify(change.oldValue)}\n`);
-          const after = chalk.green(`+ ${path}: ${JSON.stringify(change.value)}\n`);
+          const before = chalk.red(
+            `- ${path}: ${JSON.stringify(change.oldValue)}\n`
+          );
+          const after = chalk.green(
+            `+ ${path}: ${JSON.stringify(change.value)}\n`
+          );
           return before + after;
         }
       }
@@ -388,7 +384,7 @@ function stringifyTagsDiff<TOptions extends SpotiOptions>(
 }
 
 export async function stringifyFile<
-  TOptions extends SpotiOptions & { more?: boolean; diff?: boolean; },
+  TOptions extends SpotiOptions & { more?: boolean; diff?: boolean },
 >(
   file: LibraryFile,
   options: TOptions,

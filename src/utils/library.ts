@@ -25,10 +25,14 @@ import { Format } from "./format";
 import { mergeAndConcat } from "./helpers";
 import { Metadata } from "./metadata";
 import { runSync } from "./process";
-import {  Progress } from "./progress";
+import { Progress } from "./progress";
 import { pool, Deferred } from "./promise";
 import { searchType } from "./search";
-import { getSpotifyTracks, getSpotifyType, searchSpotifyTracks } from "./spotify";
+import {
+  getSpotifyTracks,
+  getSpotifyType,
+  searchSpotifyTracks,
+} from "./spotify";
 import { generateTrackTag } from "./tags";
 import chalk from "chalk";
 import { find, get, isNil, noop, uniqBy, set, isObject, map } from "lodash-es";
@@ -113,13 +117,15 @@ export class Library {
       }
     }
 
-    const files = patterns.flatMap((pattern) =>
-      globSync(pattern, {
-        nodir: true,
-        dot: true,
-        cwd: this.dir,
-      })
-    ).filter(file => !file.startsWith('._'));
+    const files = patterns
+      .flatMap((pattern) =>
+        globSync(pattern, {
+          nodir: true,
+          dot: true,
+          cwd: this.dir,
+        })
+      )
+      .filter((file) => !file.startsWith("._"));
 
     return files.map((file) => file.normalize());
   }
@@ -830,14 +836,16 @@ export class Library {
   static async index<TOptions extends SpotiOptions>(
     file?: string,
     options?: TOptions,
-    progress?: Omit<ProgressOptions, 'value' | 'total'>,
+    progress?: Omit<ProgressOptions, "value" | "total">
   ): Promise<{ index: LibraryIndex; manifest: LibraryManifest }> {
     const manifest = await Library.manifest(file, options);
 
-    const scanning = progress ? new Progress({
-      ...progress,
-      total: manifest.files.length,
-    }) : undefined;
+    const scanning = progress
+      ? new Progress({
+          ...progress,
+          total: manifest.files.length,
+        })
+      : undefined;
 
     const index: LibraryIndex = [];
 

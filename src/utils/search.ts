@@ -213,7 +213,7 @@ async function searchLastfm<
   } catch (e) {
     // If we cannot acquire search results, then the song may not exist on Last.fm
     const error = e as Error;
-    isDebuggingEnabled('lastfm') && console.error(chalk.dim(error));
+    isDebuggingEnabled("lastfm") && console.error(chalk.dim(error));
   }
 }
 
@@ -238,7 +238,7 @@ async function searchMusicbrainz<
     } catch (e) {
       // If we cannot acquire search results, then the recording may not exist on MusicBrainz.org
       const error = e as Error;
-      isDebuggingEnabled('musicbrainz') && console.error(chalk.dim(error));
+      isDebuggingEnabled("musicbrainz") && console.error(chalk.dim(error));
     }
   }
 }
@@ -248,7 +248,7 @@ export function findSearchResult<
 >(item: Spotify.Item, options?: TOptions): SearchResult | undefined {
   const uri = item.item.uri;
   const enabled = options?.cache ?? true;
-  return enabled ? cache.scope('search').get<SearchResult>(uri) : undefined;
+  return enabled ? cache.scope("search").get<SearchResult>(uri) : undefined;
 }
 
 export function cacheSearchResult(
@@ -256,7 +256,7 @@ export function cacheSearchResult(
   search: SearchResult
 ): void {
   item.search = search;
-  cache.scope('search').set(item.item.uri, item);
+  cache.scope("search").set(item.item.uri, item);
 }
 
 export async function searchSong<
@@ -286,7 +286,7 @@ export async function searchSong<
 
   const search = { track, youtube, lastfm, musicbrainz };
 
-  cacheSearchResult(item, search)
+  cacheSearchResult(item, search);
   progress?.();
   return search;
 }

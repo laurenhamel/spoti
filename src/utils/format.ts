@@ -1,13 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { type Spotify } from "../models";
 import { AudioFormat } from "../types/audio";
-import { compact, map, padStart, padEnd, trimStart, isNaN, isString, isEmpty, isArray, trimEnd, get } from "lodash-es";
+import { type MaybeLibraryFile } from "../types/library";
+import {
+  compact,
+  map,
+  padStart,
+  padEnd,
+  trimStart,
+  isNaN,
+  isString,
+  isEmpty,
+  isArray,
+  trimEnd,
+  get,
+} from "lodash-es";
 import { dirname, basename, join, extname } from "node:path";
 import size from "pretty-bytes";
 import duration from "pretty-ms";
-import { type MaybeLibraryFile } from "../types/library";
 
-const DEFAULT_PLACEHOLDER_DELIMITER = '|';
+const DEFAULT_PLACEHOLDER_DELIMITER = "|";
 
 export class Format {
   /**
@@ -128,12 +140,15 @@ export class Format {
   /**
    * Extracts data for placeholders in the given format from the given Spotify track information
    */
-  static extract(format: string, track: Spotify.Track): Record<string, unknown> {
+  static extract(
+    format: string,
+    track: Spotify.Track
+  ): Record<string, unknown> {
     const data: Record<string, unknown> = {};
     const placeholders = Array.from(format.matchAll(/(\{.+?\})/g));
 
     for (const [placeholder] of placeholders) {
-      const [key] = trimEnd(trimStart(placeholder, '{'), '}').split(':');
+      const [key] = trimEnd(trimStart(placeholder, "{"), "}").split(":");
       const normalized = `{${key}}`;
       const extractor = this.extractors[normalized];
       data[key] = extractor?.(track);
@@ -149,7 +164,11 @@ export class Format {
    * @param delimiter - The placeholder delimiter
    * @returns
    */
-  static valid(format: string, allowed: `{${string}}`[] = [], delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER): boolean {
+  static valid(
+    format: string,
+    allowed: `{${string}}`[] = [],
+    delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER
+  ): boolean {
     const placeholders = Array.from(format.matchAll(/(\{.+?\})/g));
 
     // Requires that at least one placeholder is present
@@ -160,7 +179,7 @@ export class Format {
 
     // Requires that only supported placeholders are used
     for (const [placeholder] of placeholders) {
-      const [key] = trimEnd(trimStart(placeholder, '{'), '}').split(delimiter);
+      const [key] = trimEnd(trimStart(placeholder, "{"), "}").split(delimiter);
       const normalized = `{${key}}`;
       if (!expected.includes(normalized)) return false;
     }
@@ -178,14 +197,14 @@ export class Format {
   private static filter(value: any, pattern?: string): any {
     if (!pattern) return value;
 
-    const regex = new RegExp(pattern, 'i');
+    const regex = new RegExp(pattern, "i");
 
     if (isString(value)) {
       return regex.test(value) ? value : undefined;
     }
 
     if (isArray(value)) {
-      return value.filter(item =>isString(item) && regex.test(item));
+      return value.filter((item) => isString(item) && regex.test(item));
     }
 
     return value;
@@ -199,8 +218,15 @@ export class Format {
    * @param delimiter - The placeholder delimiter
    * @returns
    */
-  private static get(placeholder: string, data: Record<string, unknown>, delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER): [any, string, string?, string?] {
-    const [key, path, pattern] = trimEnd(trimStart(placeholder, '{'), '}').split(delimiter);
+  private static get(
+    placeholder: string,
+    data: Record<string, unknown>,
+    delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER
+  ): [any, string, string?, string?] {
+    const [key, path, pattern] = trimEnd(
+      trimStart(placeholder, "{"),
+      "}"
+    ).split(delimiter);
     const source = get(data, key);
     const filtered = this.filter(source, pattern);
     const value = !isEmpty(path) ? get(filtered, path) : filtered;
@@ -214,7 +240,11 @@ export class Format {
    * @param delimiter - The placeholder delimiter
    * @returns
    */
-  static inspect(format: string, data: Record<string, unknown>, delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER): Record<string, boolean> {
+  static inspect(
+    format: string,
+    data: Record<string, unknown>,
+    delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER
+  ): Record<string, boolean> {
     const placeholders = Array.from(format.matchAll(/(\{.+?\})/g));
     const result: Record<string, boolean> = {};
 
@@ -235,7 +265,12 @@ export class Format {
    * @param delimiter - the placeholder delimiter
    * @returns
    */
-  static replace(format: string, data: Record<string, unknown>, sanitize: boolean = true, delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER): string {
+  static replace(
+    format: string,
+    data: Record<string, unknown>,
+    sanitize: boolean = true,
+    delimiter: string = DEFAULT_PLACEHOLDER_DELIMITER
+  ): string {
     const replaceIn = (initial: string): string => {
       const placeholders = Array.from(initial.matchAll(/(\{.+?\})/g));
 
@@ -252,7 +287,7 @@ export class Format {
     let [title, extension] = format.split(".");
 
     title = replaceIn(title);
-    extension = extension ? '.' + replaceIn(extension) : '';
+    extension = extension ? "." + replaceIn(extension) : "";
 
     if (sanitize) {
       title = this.sanitize(title);

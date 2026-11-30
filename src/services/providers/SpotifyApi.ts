@@ -1,3 +1,4 @@
+import { type SpotiOptions } from "../../types/configuration";
 import { getConfigurationKey } from "../../utils/configuration";
 import {
   AccessTokenAdapter,
@@ -6,12 +7,7 @@ import {
   PolicyAdapter,
   RetryAdapter,
 } from "../adapters";
-import { type SpotiOptions } from "../../types/configuration";
-import {
-  RestApi,
-  RestApiMethod,
-  type RestApiInstance,
-} from "../factories";
+import { RestApi, RestApiMethod, type RestApiInstance } from "../factories";
 
 export type SpotifyApiRequestMethod = <
   TResponse extends Record<string, unknown> = Record<string, unknown>,
@@ -19,7 +15,7 @@ export type SpotifyApiRequestMethod = <
 >(
   id: string,
   options?: TOptions
-) => Promise<TResponse>;;
+) => Promise<TResponse>;
 
 const SpotifyApiService = new RestApi({
   api: "https://api.spotify.com/v1",

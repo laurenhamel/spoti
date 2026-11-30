@@ -80,9 +80,10 @@ const noopSpotifyApiRequest: SpotifyApiRequestMethod = async <
   TResponse extends Record<string, unknown>,
 >() => ({}) as TResponse;
 
-export async function getSpotifyPlaylist<
-  TOptions extends SpotiOptions,
->(id: string, options?: TOptions): Promise<Spotify.Playlist> {
+export async function getSpotifyPlaylist<TOptions extends SpotiOptions>(
+  id: string,
+  options?: TOptions
+): Promise<Spotify.Playlist> {
   try {
     const data: Record<string, unknown> = { id };
     const playlist = await SpotifyApi.getPlaylist(data, options);
@@ -99,9 +100,10 @@ export async function getSpotifyPlaylist<
   }
 }
 
-async function scrapeSpotifyPlaylist<
-  TOptions extends SpotiOptions,
->(id: string, _options?: TOptions): Promise<Spotify.Playlist> {
+async function scrapeSpotifyPlaylist<TOptions extends SpotiOptions>(
+  id: string,
+  _options?: TOptions
+): Promise<Spotify.Playlist> {
   checkPlaywrightVersion();
   ensureChromiumInstalled();
 
@@ -419,14 +421,11 @@ export function findSpotifyTrack<
   TOptions extends SpotiOptions & { cache?: boolean },
 >(id: string, options?: TOptions): Spotify.Track | undefined {
   const enabled = options?.cache ?? true;
-  return enabled ? cache.scope('tracks').get<Spotify.Track>(id) : undefined;
+  return enabled ? cache.scope("tracks").get<Spotify.Track>(id) : undefined;
 }
 
-export function cacheSpotifyTrack(
-  id: string,
-  track: Spotify.Track,
-): void {
-  cache.scope('tracks').set(id, track);
+export function cacheSpotifyTrack(id: string, track: Spotify.Track): void {
+  cache.scope("tracks").set(id, track);
 }
 
 export async function getSpotifyTrackArtists<TOptions extends SpotiOptions>(
@@ -450,15 +449,13 @@ export async function getSpotifyTrackArtists<TOptions extends SpotiOptions>(
   await Promise.all(tasks.map((task) => task()));
 }
 
-export async function getSpotifyTrack<
-  TOptions extends SpotiOptions,
->(
+export async function getSpotifyTrack<TOptions extends SpotiOptions>(
   id: string,
   options?: TOptions,
   progress?: () => void
 ): Promise<Spotify.Track> {
   const cached = findSpotifyTrack(id, options);
-  
+
   if (cached) {
     progress?.();
     return cached;
@@ -483,9 +480,7 @@ export async function getSpotifyTracks<TOptions extends SpotiOptions>(
   });
 
   const results = await Promise.all(
-    ids.map(id =>
-      getSpotifyTrack(id, options, () => progress.increment())
-    )
+    ids.map((id) => getSpotifyTrack(id, options, () => progress.increment()))
   );
 
   progress.done();

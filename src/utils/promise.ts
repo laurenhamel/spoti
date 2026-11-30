@@ -3,9 +3,9 @@ import type {
   PromiseCallbackReturnTypeArray,
   RetryHandlers,
 } from "../types/promise";
+import { createProcessExitAbort } from "./process";
 import { isFunction } from "lodash-es";
 import limit from "p-limit";
-import { createProcessExitAbort } from "./process";
 
 export class Deferred<TResponse = void> {
   promise: Promise<TResponse>;
@@ -54,21 +54,23 @@ export function pool(
 ) => Promise<TResponse[]> {
   const concurrency = Math.max(max, 1);
   const task = limit({ concurrency, rejectOnClear: true });
-  
+
   return async <TResponse>(
     callbacks: PromiseCallback<TResponse>[]
   ): Promise<TResponse[]> => {
     const controller = createProcessExitAbort();
     const { signal } = controller;
 
-    signal.addEventListener('abort', () => {
+    signal.addEventListener("abort", () => {
       task.clearQueue();
     });
 
-    const tasks = callbacks.map(callback => task(async () => {
-      signal.throwIfAborted();
-      return callback(signal);
-    }));
+    const tasks = callbacks.map((callback) =>
+      task(async () => {
+        signal.throwIfAborted();
+        return callback(signal);
+      })
+    );
 
     const results = await Promise.all(tasks);
     return results;

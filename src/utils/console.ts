@@ -1,11 +1,11 @@
-import { type Primitive } from "type-fest";
 import { type SpotiOptions } from "../types/configuration";
 import { type LibraryManifest } from "../types/library";
 import { type SpotifyStatus } from "../types/spotify";
+import { pool } from "./promise";
+import { stringifyFile } from "./stringify";
 import chalk from "chalk";
 import { filter, pad, sortBy } from "lodash-es";
-import { stringifyFile } from "./stringify";
-import { pool } from "./promise";
+import { type Primitive } from "type-fest";
 
 const LABEL_COLORS = [
   "#6344B2",
@@ -95,22 +95,23 @@ export function reportErrors(results: { error?: Error }[]): void {
 }
 
 export async function reportManifest<
-  TOptions extends SpotiOptions & { more?: boolean; diff?: boolean; },
+  TOptions extends SpotiOptions & { more?: boolean; diff?: boolean },
 >(
   manifest: LibraryManifest,
   options: TOptions,
   details?: Record<string, Primitive>,
   progress?: () => void
 ): Promise<void> {
-  const tasks = sortBy(manifest.files, 'title').map(file => async (signal: AbortSignal) => {
-    const info = await stringifyFile(file, options, details);
-    signal.throwIfAborted();
-    console.log();
-    console.log(info);
-    progress?.();
-  });
+  const tasks = sortBy(manifest.files, "title").map(
+    (file) => async (signal: AbortSignal) => {
+      const info = await stringifyFile(file, options, details);
+      signal.throwIfAborted();
+      console.log();
+      console.log(info);
+      progress?.();
+    }
+  );
 
-  
   const dispatch = pool(5);
   await dispatch(tasks);
 }

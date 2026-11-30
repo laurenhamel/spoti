@@ -5,8 +5,6 @@ import { type RetryAdapterInstance, type RetryAdapterConfig } from "./types";
 import { merge } from "lodash-es";
 import { type Headers } from "node-fetch";
 
-
-
 export default class RetryAdapter implements RetryAdapterInstance {
   readonly config: RetryAdapterConfig;
 
