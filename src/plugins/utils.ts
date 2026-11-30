@@ -1,21 +1,21 @@
+import { type SpotiPluginName } from "../types/plugin";
 import { getConfigurationKey } from "../utils/configuration";
 import {
   type AnyPluginOptions,
   type Plugin,
   type PluginConstructor,
   type PluginParameters,
-  type PluginName,
   type AnyPlugin,
   PluginEnforcement,
   type PluginHooks,
 } from "./types";
 import { defaultTo } from "lodash-es";
 
-const registry = new Map<PluginName, InstanceType<AnyPlugin>>();
+const registry = new Map<SpotiPluginName, InstanceType<AnyPlugin>>();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getPluginConfiguration<TConfig = any>(
-  name: PluginName
+  name: SpotiPluginName
 ): TConfig {
   return defaultTo(getConfigurationKey(["plugins", name]), {});
 }
@@ -55,7 +55,7 @@ export function registerPlugin<
   plugin: PluginConstructor<TOptions>,
   ...params: PluginParameters<TOptions>
 ): void {
-  const name = plugin.name as PluginName;
+  const name = plugin.name as SpotiPluginName;
   if (registry.has(name)) return;
   registry.set(name, createPlugin(plugin, ...params));
 }
