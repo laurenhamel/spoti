@@ -81,7 +81,7 @@ class YoutubeApiService {
     this.cache.set(
       query,
       (async () => {
-        const enabled = options?.cache ?? true;
+        const enabled = cache.enabled("queries", options);
 
         const cached = enabled
           ? cache.scope("queries").get<{

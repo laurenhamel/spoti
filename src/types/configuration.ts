@@ -25,6 +25,10 @@ export interface SpotiConfiguration extends Partial<SpotiOptions> {
    * @defaultValue true
    */
   progress?: boolean;
+  /**
+   * Toggles all caching on/off or allows selectively toggling caching for different data sources.
+   */
+  cache?: boolean | SpotiCacheConfiguration;
 
   tags?: SpotiTagsConfiguration;
   spotify?: SpotiSpotifyConfiguration;
@@ -41,6 +45,27 @@ interface AnySpotiPluginsConfiguration {
 export type SpotiPluginsConfiguration<
   TPlugins extends AnySpotiPluginsConfiguration = AnySpotiPluginsConfiguration,
 > = TPlugins;
+
+export interface SpotiCacheConfiguration {
+  /**
+   * Toggles caching on/off for query results.
+   * @remarks This will override the global/shared configuration.
+   * @defaultValue true
+   */
+  queries?: boolean;
+  /**
+   * Toggles caching on/off for search results.
+   * @remarks This will override the global/shared configuration.
+   * @defaultValue true
+   */
+  search?: boolean;
+  /**
+   * Toggles caching on/off for track data.
+   * @remarks This will override the global/shared configuration.
+   * @defaultValue true
+   */
+  tracks?: boolean;
+}
 
 export interface SpotiTagsConfiguration {
   /**

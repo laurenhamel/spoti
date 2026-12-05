@@ -420,7 +420,7 @@ async function scrapeSpotifyPlaylist<TOptions extends SpotiOptions>(
 export function findSpotifyTrack<
   TOptions extends SpotiOptions & { cache?: boolean },
 >(id: string, options?: TOptions): Spotify.Track | undefined {
-  const enabled = options?.cache ?? true;
+  const enabled = cache.enabled("tracks", options);
   return enabled ? cache.scope("tracks").get<Spotify.Track>(id) : undefined;
 }
 

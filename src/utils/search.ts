@@ -245,7 +245,7 @@ export function findSearchResult<
   TOptions extends SpotiOptions & { cache?: boolean },
 >(item: Spotify.Item, options?: TOptions): SearchResult | undefined {
   const uri = item.item.uri;
-  const enabled = options?.cache ?? true;
+  const enabled = cache.enabled("search", options);
   return enabled ? cache.scope("search").get<SearchResult>(uri) : undefined;
 }
 

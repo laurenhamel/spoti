@@ -1,6 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { type CacheScope } from "../types/cache";
+import { type SpotiOptions } from "../types/configuration";
+import { getConfigurationKey } from "./configuration";
 import { resolveRoot } from "./path";
-import { trimStart, zip, zipObject, merge, isArray, isObject } from "lodash-es";
+import {
+  trimStart,
+  zip,
+  zipObject,
+  merge,
+  isArray,
+  isBoolean,
+  isObject,
+} from "lodash-es";
 import {
   readdirSync,
   existsSync,
@@ -46,13 +57,15 @@ export class Cache {
   }
 
   private read(key: string): any {
-    const file = join(this.dir, `${this.sanitize(key)}.${this.ext}`);
-    return this.parse(readFileSync(file, { encoding: "utf-8" }));
+    return this.parse(readFileSync(this.path(key), { encoding: "utf-8" }));
   }
 
   private save(key: string, value: any): void {
-    const file = join(this.dir, `${this.sanitize(key)}.${this.ext}`);
-    writeFileSync(file, this.stringify(value));
+    writeFileSync(this.path(key), this.stringify(value));
+  }
+
+  path(key: string): string {
+    return join(this.dir, `${this.sanitize(key)}.${this.ext}`);
   }
 
   get keys(): string[] {
@@ -88,9 +101,20 @@ export class Cache {
     this.save(key, this.merge(this.get(key), value));
   }
 
-  scope(scope: string): InstanceType<typeof Cache> {
+  scope(scope: CacheScope): InstanceType<typeof Cache> {
     const dir = resolve(DEFAULT_CACHE_DIR, scope);
     return new Cache(dir);
+  }
+
+  enabled<TOptions extends SpotiOptions & { cache?: boolean }>(
+    scope?: CacheScope,
+    options?: TOptions
+  ): boolean {
+    const global = getConfigurationKey("cache");
+    const setting = scope ? getConfigurationKey(`cache.${scope}`) : undefined;
+    const configuration = isBoolean(global) ? global : undefined;
+    const option = isBoolean(options?.cache) ? options.cache : undefined;
+    return setting ?? option ?? configuration ?? true;
   }
 }
 

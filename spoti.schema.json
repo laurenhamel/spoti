@@ -43,12 +43,41 @@
       "required": ["com.spoti.GenreMapper"],
       "type": "object"
     },
+    "SpotiCacheConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "queries": {
+          "description": "Toggles caching on/off for query results.",
+          "type": "boolean"
+        },
+        "search": {
+          "description": "Toggles caching on/off for search results.",
+          "type": "boolean"
+        },
+        "tracks": {
+          "description": "Toggles caching on/off for track data.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "SpotiConfigurationSchema": {
       "additionalProperties": false,
       "properties": {
         "$schema": {
           "description": "A JSON Schema URI that describes the structure of this configuration object",
           "type": "string"
+        },
+        "cache": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SpotiCacheConfiguration"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Toggles all caching on/off or allows selectively toggling caching for different data sources."
         },
         "debug": {
           "description": "Whether to output debugging information",
