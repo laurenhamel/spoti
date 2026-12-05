@@ -7,6 +7,7 @@ import {
   type YoutubeDownloadResult,
 } from "../../types/youtube";
 import { Audio } from "../../utils/audio";
+import { cache } from "../../utils/cache";
 import { isDebuggingEnabled } from "../../utils/console";
 import {
   detectDownloadFormat,
@@ -17,23 +18,14 @@ import {
 import { Library } from "../../utils/library";
 import { Progress } from "../../utils/progress";
 import { retry } from "../../utils/promise";
-import { getYoutubeMetadata, getYoutubeStream } from "../../utils/ytdlp";
+import {
+  getYoutubeMetadata,
+  getYoutubeStream,
+  searchYoutubeSongs,
+} from "../../utils/ytdlp";
 import { PolicyAdapter } from "../adapters";
 import chalk from "chalk";
-import { sync as glob } from "glob";
-import { get, merge } from "lodash-es";
-import { statSync, rmSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import Innertube, { ClientType, UniversalCache, type Types } from "youtubei.js";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const CACHE_ROOT = resolve(__dirname, "../../../.youtube/cache");
-const CACHE_API = join(CACHE_ROOT, "api");
-const CACHE_BACKUP = join(CACHE_ROOT, "backup");
-const CACHE_AGE = 1000 * 60 * 60 * 24; // 24h
+import { get } from "lodash-es";
 
 const YOUTUBE_RATE_LIMIT = {
   limit: 5,
@@ -66,9 +58,7 @@ export type YoutubeApiRequestMethod = <
   options?: TOptions
 ) => TResponse;
 
-export interface YoutubeApiOptions {
-  innertube?: Types.SessionOptions;
-}
+export interface YoutubeApiOptions {}
 
 class YoutubeApiService {
   options?: YoutubeApiOptions;
@@ -78,59 +68,65 @@ class YoutubeApiService {
 
   constructor(options?: YoutubeApiOptions) {
     this.options = options;
-    void this.setup(options?.innertube);
   }
 
-  /**
-   * Sets up the Innertube handler with caching enabled
-   */
-  private async setup(options?: Types.SessionOptions) {
-    const cache = this.cache();
+  private cache = new Map<
+    string,
+    Promise<{ songs: Youtube.Search[]; videos: Youtube.Search[] }>
+  >();
 
-    this.api = await Innertube.create(
-      merge(
-        {
-          client_type: ClientType.WEB,
-        },
-        options,
-        {
-          fetch: this.fetch,
-          cache,
-          generate_session_locally: true,
+  async searchAll<TOptions extends SpotiOptions = SpotiOptions>(
+    query: string,
+    options?: TOptions,
+    limit = 10
+  ): Promise<{
+    songs: Youtube.Search[];
+    videos: Youtube.Search[];
+  }> {
+    if (this.cache.has(query)) return this.cache.get(query)!;
+
+    this.cache.set(
+      query,
+      (async () => {
+        const enabled = options?.cache ?? true;
+
+        const cached = enabled
+          ? cache.scope("queries").get<{
+              songs: Youtube.Search[];
+              videos: Youtube.Search[];
+            }>(query)
+          : undefined;
+
+        if (cached) return cached;
+
+        function groupByType(results: Youtube.Search[]): {
+          songs: Youtube.Search[];
+          videos: Youtube.Search[];
+        } {
+          const songs: Youtube.Search[] = [];
+          const videos: Youtube.Search[] = [];
+
+          for (const result of results) {
+            const channel = (result.channel ?? result.uploader ?? "").trim();
+            const topic = /\s-\sTopic$/i.test(channel);
+            const track = !!result.track || !result.artists.length;
+            const group = topic || track ? songs : videos;
+            group.push(result);
+          }
+
+          return { songs, videos };
         }
-      )
+
+        const results = await searchYoutubeSongs(query, options, limit);
+        const grouped = groupByType(results);
+
+        cache.scope("queries").set(query, grouped);
+
+        return grouped;
+      })()
     );
-  }
 
-  /**
-   * Replaces the fetch method used by the Innertube handler
-   */
-  private fetch: typeof fetch = (input, init) => {
-    return this.policy.police(() => fetch(input, init));
-  };
-
-  /**
-   * Cleans up stale cache items and initializes the cache handler
-   *
-   * @remarks
-   * If the cache is too far out of date, we may see requests start to fail.
-   * For that reason, we invalidate the cache every so often, and start over.
-   */
-  private cache(age = CACHE_AGE): UniversalCache {
-    const now = Date.now();
-    const deadline = now - age;
-
-    const clean = (path: string): void => {
-      const files = glob(join(path, "*"), { nodir: true });
-      const modified = files.map((file) => statSync(file).mtime.getTime());
-      const oldest = Math.min(...modified);
-      if (oldest <= deadline) files.forEach((file) => rmSync(file));
-    };
-
-    clean(CACHE_API);
-    clean(CACHE_BACKUP);
-
-    return new UniversalCache(true, CACHE_API);
+    return this.cache.get(query)!;
   }
 
   /**
@@ -142,30 +138,20 @@ class YoutubeApiService {
 
   async searchSongs<TOptions extends SpotiOptions = SpotiOptions>(
     query: string,
-    options?: TOptions
+    options?: TOptions,
+    limit = 10
   ): Promise<Youtube.Song[]> {
-    const result = await retry(
-      () => this.api.music.search(query, { type: "song" }),
-      YOUTUBE_RETRIES,
-      this.wait,
-      this.retry("<youtube>/music/search", { parameters: { query } }, options)
-    );
-
-    return result.songs?.contents ?? [];
+    const { songs } = await this.searchAll(query, options, limit);
+    return songs;
   }
 
   async searchVideos<TOptions extends SpotiOptions = SpotiOptions>(
     query: string,
-    options?: TOptions
+    options?: TOptions,
+    limit = 10
   ): Promise<Youtube.Song[]> {
-    const result = await retry(
-      () => this.api.music.search(query, { type: "video" }),
-      YOUTUBE_RETRIES,
-      this.wait,
-      this.retry("<youtube>/music/search", { parameters: { query } }, options)
-    );
-
-    return result.songs?.contents ?? [];
+    const { videos } = await this.searchAll(query, options, limit);
+    return videos;
   }
   async getMetadata<
     TOptions extends SpotiOptions & { format?: AudioFormat } = SpotiOptions,
@@ -174,7 +160,7 @@ class YoutubeApiService {
     song: Youtube.Song,
     options?: TOptions
   ): Promise<YoutubeDownloadMetadata> {
-    const metadata = await getYoutubeMetadata(song.id!, options);
+    const metadata = await getYoutubeMetadata(song.id, options);
     const url = metadata.original_url;
     const target = options?.format ?? Audio.DEFAULT_FORMAT;
     const input = getDownloadPath(title, metadata, undefined, true);

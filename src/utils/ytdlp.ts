@@ -6,7 +6,7 @@ import { createProcessExitAbort } from "./process";
 import chalk from "chalk";
 import defaultBrowser from "default-browser";
 import { execa } from "execa";
-import { compact } from "lodash-es";
+import { compact, isNumber } from "lodash-es";
 import { type Readable } from "node:stream";
 
 // prettier-ignore
@@ -19,6 +19,7 @@ const RETRIES = 10;
 const FRAGMENT_RETRIES = 10;
 const FRAGMENT_SLEEP_INTERVAL = 1;
 const FRAGMENT_MAX_SLEEP_INTERVAL = 20;
+const MAX_BUFFER = 100 * 1024 * 1024; // 100 MB
 
 export async function getYoutubeMetadata<TOptions extends SpotiOptions>(
   id: string,
@@ -54,7 +55,7 @@ export async function getYoutubeMetadata<TOptions extends SpotiOptions>(
   const { stdout } = await execa(ytdlp, args, {
     cleanup: true,
     cancelSignal: abort.signal,
-    maxBuffer: 100 * 1024 * 1024, // 100 MB
+    maxBuffer: MAX_BUFFER,
   });
 
   return JSON.parse(stdout.trim());
@@ -149,4 +150,97 @@ export async function getYoutubeStream<
       }
     })(),
   };
+}
+
+export async function searchYoutubeSongs<
+  TOptions extends SpotiOptions = SpotiOptions,
+>(query: string, options?: TOptions, limit = 10): Promise<Youtube.Search[]> {
+  const ytdlp = getYtdlpBin();
+
+  ensureYtdlpLatest(options);
+
+  function isMusicLike(entry: Youtube.PlaylistEntry): boolean {
+    if (!entry.id) {
+      return false;
+    }
+
+    // Exclude channel/playlist URLs that occasionally surface in search results
+    const url = entry.webpage_url ?? entry.url ?? "";
+
+    if (
+      url.includes("/channel/") ||
+      url.includes("/@") ||
+      url.includes("/playlist?")
+    ) {
+      return false;
+    }
+
+    const categories =
+      Array.isArray(entry.categories) && entry.categories.length
+        ? entry.categories
+        : undefined;
+
+    // If categories are provided, require Music; leave entries without categories eligible
+    if (categories) {
+      const music = categories.some(
+        (category) => category.toLowerCase() === "music"
+      );
+      if (!music) return false;
+    }
+
+    if (!entry.duration || !isNumber(entry.duration)) return false;
+
+    return true;
+  }
+
+  function getMusicLike(playlist: Youtube.Playlist): Youtube.Search[] {
+    const deduped = new Map<string, Youtube.Search>();
+
+    for (const entry of playlist.entries ?? []) {
+      if (!isMusicLike(entry) || !entry.id) continue;
+
+      if (deduped.has(entry.id)) continue;
+
+      deduped.set(entry.id, {
+        id: entry.id,
+        title: entry.title ?? "",
+        url:
+          entry.webpage_url ??
+          entry.url ??
+          `https://www.youtube.com/watch?v=${entry.id}`,
+        duration: entry.duration! * 1000,
+        channel: entry.channel,
+        uploader: entry.uploader,
+        categories: entry.categories,
+        track: entry.track,
+        artists: entry.artists ?? (entry.artist ? [entry.artist] : []),
+      });
+    }
+
+    return Array.from(deduped.values());
+  }
+
+  const abort = createProcessExitAbort();
+  const target = `ytsearch${limit}:${query}`;
+  const { stdout } = await execa(
+    ytdlp,
+    [
+      "--flat-playlist",
+      "--dump-single-json",
+      "--no-warnings",
+      "--skip-download",
+      "--match-filter",
+      "!is_live",
+      target,
+    ],
+    {
+      cleanup: true,
+      cancelSignal: abort.signal,
+      maxBuffer: MAX_BUFFER,
+    }
+  );
+
+  const playlist = JSON.parse(stdout) as Youtube.Playlist;
+
+  return getMusicLike(playlist);
 }

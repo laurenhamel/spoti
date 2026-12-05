@@ -1,5 +1,11 @@
-import { type Types } from "youtubei.js";
-
-export type Search = Awaited<
-  ReturnType<Types.InnerTubeInstance["music"]["search"]>
->;
+export interface Search {
+  id: string;
+  title: string;
+  url: string;
+  duration: number;
+  uploader?: string;
+  channel?: string;
+  categories?: string[];
+  track?: string;
+  artists: string[];
+}

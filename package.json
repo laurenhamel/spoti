@@ -88,7 +88,6 @@
     "tsx": "4.23.12",
     "uri-template-matcher": "1.1.2",
     "window-size": "1.1.1",
-    "yargs": "18.1.0",
-    "youtubei.js": "18.3.0"
+    "yargs": "18.1.0"
   }
 }

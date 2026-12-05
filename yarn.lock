@@ -97,13 +97,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bufbuild/protobuf@npm:^2.0.0":
-  version: 2.14.1
-  resolution: "@bufbuild/protobuf@npm:2.14.1"
-  checksum: 10c0/3f913aca03df8419c4b21d800ea54d7f6c836a5343e65d6f686279ec3566c4907729938ef2f94a5e27d92e8d3f4adcd6e027118ba29ba764d21e1c637cddc702
-  languageName: node
-  linkType: hard
-
 "@colors/colors@npm:1.5.0":
   version: 1.5.0
   resolution: "@colors/colors@npm:1.5.0"
@@ -2039,13 +2032,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fflate@npm:^0.8.2":
-  version: 0.8.3
-  resolution: "fflate@npm:0.8.3"
-  checksum: 10c0/eab181ca37f5348ae76d4b6f840e0026e30220e33153289ac942222d8b9638237d486507dbcc09878d724095bd354993a2ee48bbee99c8f2c6440d4448719aa7
-  languageName: node
-  linkType: hard
-
 "figures@npm:^6.1.0":
   version: 6.1.0
   resolution: "figures@npm:6.1.0"
@@ -2776,13 +2762,6 @@ __metadata:
   dependencies:
     "@types/mdast": "npm:^4.0.0"
   checksum: 10c0/2d3c1af29bf3fe9c20f552ee9685af308002488f3b04b12fa66652c9718f66f41a32f8362aa2d770c3ff464c034860b41715902ada2306bb0a055146cef064d7
-  languageName: node
-  linkType: hard
-
-"meriyah@npm:^7.3.1":
-  version: 7.3.2
-  resolution: "meriyah@npm:7.3.2"
-  checksum: 10c0/07d828648d0fa96732b18a3638ee5bfb1b12b1c551958f416f859c2a6b7ef9f030dda245b26e3751a898bcfd964864ad5ce88abd23d81143f952003d3f0a6f2d
   languageName: node
   linkType: hard
 
@@ -3680,7 +3659,6 @@ __metadata:
     uri-template-matcher: "npm:1.1.2"
     window-size: "npm:1.1.1"
     yargs: "npm:18.1.0"
-    youtubei.js: "npm:18.3.0"
   bin:
     spoti: bin/cli.js
   languageName: unknown
@@ -4351,17 +4329,6 @@ __metadata:
   version: 2.2.0
   resolution: "yoctocolors@npm:2.2.0"
   checksum: 10c0/ca179aa83401aa0711f268fda38145a44c828e612a5f5265439efb5796cd63c46ca6b786bae3b74c75440a48518c36b5b23cba7fbb76ea8af5a9f85f830a5754
-  languageName: node
-  linkType: hard
-
-"youtubei.js@npm:18.3.0":
-  version: 18.3.0
-  resolution: "youtubei.js@npm:18.3.0"
-  dependencies:
-    "@bufbuild/protobuf": "npm:^2.0.0"
-    fflate: "npm:^0.8.2"
-    meriyah: "npm:^7.3.1"
-  checksum: 10c0/5c99266f727c5e8600f8204d860755fa630504e95d49589c3bf91f328233fc9df81196af3c2a4e8dc637a27e660ec6ff2ee198dabc281108fb415da418c4aad1
   languageName: node
   linkType: hard
 

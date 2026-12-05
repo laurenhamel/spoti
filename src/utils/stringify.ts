@@ -93,7 +93,7 @@ const stringifyTrackSearch: YoutubeSearchStringifier<Spotify.Type.TRACK> = (
     ].join("\n"),
     [
       chalk.green(Format.getDuration(data)),
-      chalk.red(youtube?.duration?.text),
+      chalk.red(Format.duration(youtube?.duration)),
     ].join("\n"),
   ]);
 
@@ -210,7 +210,7 @@ const stringifyPlaylistSearch: YoutubeSearchStringifier<
       ].join("\n"),
       [
         chalk.green(Format.getDuration(track)),
-        chalk.red(youtube?.duration?.text),
+        chalk.red(Format.duration(youtube?.duration)),
       ].join("\n"),
     ]);
   }

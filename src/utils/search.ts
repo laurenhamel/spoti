@@ -35,11 +35,9 @@ export function findBestSearchResult<TOptions extends SpotiOptions>(
   const prepared = map<Youtube.Song, PreparedSearchResult>(
     songs,
     (song, index) => {
-      const title = song?.title as string;
-      const artists = map(song?.artists as { name: string }[], "name").join(
-        ", "
-      );
-      const duration = (song.duration?.seconds as number) * 1000;
+      const title = song.title;
+      const artists = song.artists?.join(", ");
+      const duration = song.duration * 1000;
 
       return {
         song,
