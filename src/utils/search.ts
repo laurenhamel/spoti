@@ -187,9 +187,11 @@ async function searchYoutube<
     const videos = await YoutubeApi.searchVideos(query, options);
     const results = [...songs, ...videos];
     return findBestSearchResult(query, results, item, options);
-  } catch (_) {
-    // @TODO If we cannot acquire search results, then the song may not exist on Youtube
-    return;
+  } catch (e) {
+    // If we cannot acquire search results, then the song may not exist on Youtube
+    const error = e as Error;
+    isDebuggingEnabled("search", "search:youtube", "youtube") &&
+      console.error(chalk.dim(error));
   }
 }
 
@@ -207,11 +209,16 @@ async function searchLastfm<
   const artist = map(artists, "name").join(", ");
 
   try {
-    return LastfmApi.getTrackInfo<Lastfm.Track>({ artist, track });
+    const result = await LastfmApi.getTrackInfo<Lastfm.Track>({
+      artist,
+      track,
+    });
+    return result;
   } catch (e) {
     // If we cannot acquire search results, then the song may not exist on Last.fm
     const error = e as Error;
-    isDebuggingEnabled("lastfm") && console.error(chalk.dim(error));
+    isDebuggingEnabled("search", "search:lastfm", "lastfm") &&
+      console.error(chalk.dim(error));
   }
 }
 
@@ -232,11 +239,15 @@ async function searchMusicbrainz<
 
   if (id) {
     try {
-      return MusicbrainzApi.getRecording<Musicbrainz.Recording>({ id });
+      const result = await MusicbrainzApi.getRecording<Musicbrainz.Recording>({
+        id,
+      });
+      return result;
     } catch (e) {
       // If we cannot acquire search results, then the recording may not exist on MusicBrainz.org
       const error = e as Error;
-      isDebuggingEnabled("musicbrainz") && console.error(chalk.dim(error));
+      isDebuggingEnabled("search", "search:musicbrainz", "musicbrainz") &&
+        console.error(chalk.dim(error));
     }
   }
 }

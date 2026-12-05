@@ -221,7 +221,7 @@ export async function searchYoutubeSongs<
   }
 
   const abort = createProcessExitAbort();
-  const target = `ytsearch${limit}:${query}`;
+  const target = `ytsearch${limit}:"${query}"`;
   const { stdout } = await execa(
     ytdlp,
     [
