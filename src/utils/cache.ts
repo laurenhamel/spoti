@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { configure } from "safe-stable-stringify";
+import { stringify } from "safe-stable-stringify";
 
 const DEFAULT_CACHE_DIR = resolveRoot(".spoti/cache");
 
@@ -29,7 +29,7 @@ export class Cache {
 
   private get stringify(): (value: unknown) => string {
     return this.ext === "json"
-      ? (configure({ maximumDepth: 1 }) as (value: unknown) => string)
+      ? (stringify as (value: unknown) => string)
       : (value: unknown) => `${value}`;
   }
 
