@@ -23,15 +23,8 @@ import {
   getYoutubeStream,
   searchYoutubeSongs,
 } from "../../utils/ytdlp";
-import { PolicyAdapter } from "../adapters";
 import chalk from "chalk";
 import { get } from "lodash-es";
-
-const YOUTUBE_RATE_LIMIT = {
-  limit: 5,
-  interval: 1000,
-  strict: true,
-};
 
 const YOUTUBE_RETRIES = 5;
 
@@ -128,13 +121,6 @@ class YoutubeApiService {
 
     return this.cache.get(query)!;
   }
-
-  /**
-   * Creates an `fetch` request policy adapter
-   */
-  private readonly policy = new PolicyAdapter({
-    rateLimit: YOUTUBE_RATE_LIMIT,
-  });
 
   async searchSongs<TOptions extends SpotiOptions = SpotiOptions>(
     query: string,
