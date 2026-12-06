@@ -31,6 +31,7 @@ export interface SpotiConfiguration extends Partial<SpotiOptions> {
   cache?: boolean | SpotiCacheConfiguration;
 
   tags?: SpotiTagsConfiguration;
+  sort?: SpotiSortConfiguration;
   spotify?: SpotiSpotifyConfiguration;
   youtube?: SpotiYoutubeConfiguration;
   lastfm?: SpotiLastfmConfiguration;
@@ -86,6 +87,14 @@ export interface SpotiTagsConfiguration {
     keyof Tags,
     "userDefinedText" | "uniqueFileIdentifier" | "generalObject"
   >[];
+}
+
+export interface SpotiSortConfiguration {
+  /**
+   * A user-preferred format for sorting music library files into subfolders.
+   * @remark This CLI argument will override this value when given.
+   */
+  format?: string;
 }
 
 export interface SpotiSpotifyConfiguration {

@@ -96,6 +96,9 @@
           "description": "Whether to display progress bars during Spoti operations",
           "type": "boolean"
         },
+        "sort": {
+          "$ref": "#/definitions/SpotiSortConfiguration"
+        },
         "spotify": {
           "$ref": "#/definitions/SpotiSpotifyConfiguration"
         },
@@ -145,6 +148,16 @@
         "genreThreshold": {
           "description": "The minimum number of votes a genre must have to be included in tags",
           "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "SpotiSortConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "description": "A user-preferred format for sorting music library files into subfolders.",
+          "type": "string"
         }
       },
       "type": "object"

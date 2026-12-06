@@ -15,7 +15,7 @@ import { every, trim, trimStart } from "lodash-es";
 import { existsSync, renameSync, mkdirSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, sep } from "node:path";
 
-export type SortArguments = [string, string?];
+export type SortArguments = [string?, string?];
 
 export interface SortOptions extends SpotiOptions {
   cache: boolean;
@@ -38,10 +38,20 @@ const ADDITIONAL_PLACEHOLDERS: `{${string}}`[] = [
 export const sort: ActionHandler<SortArguments, SortOptions> = async <
   TOptions extends SortOptions,
 >(
-  format: string,
+  preferred?: string,
   file?: string,
   config?: TOptions
 ) => {
+  const format = preferred ?? getConfigurationKey("sort.format");
+
+  if (!format)
+    throw new Error(
+      [
+        "Missing format.",
+        "Configure 'sort.format' in your configuration file, or pass a format argument (1st).",
+      ].join("\n")
+    );
+
   if (!Format.valid(format, ADDITIONAL_PLACEHOLDERS))
     throw new Error("Invalid format.");
 
