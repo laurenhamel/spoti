@@ -11,9 +11,12 @@ const PLAYWRIGHT_VERSION = "1.47.0";
 const PLAYWRIGHT_BINARY = "playwright";
 
 // prettier-ignore
-const YTDLP_LATEST = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
-const YTDLP_REPO = "https://github.com/yt-dlp/yt-dlp";
 const YTDLP_BINARY = "yt-dlp";
+const YTDLP_LATEST = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
+const YTDLP_URL = "https://github.com/yt-dlp/yt-dlp";
+
+const POETRY_BINARY = "poetry";
+const POETRY_URL = "https://python-poetry.org/"
 
 const CHROMIUM_CACHE: Partial<Record<NodeJS.Platform, string>> = {
   darwin: "<%= home %>/Library/Caches/ms-playwright",
@@ -49,7 +52,25 @@ export function getYtdlpBin(): string {
     throw new Error(
       [
         `Missing required CLI: '${YTDLP_BINARY}'.`,
-        `See ${YTDLP_REPO} for how to install.`,
+        `See ${YTDLP_URL} for how to install.`,
+      ].join("\n")
+    );
+  }
+
+  return bin;
+}
+
+/**
+ * Retrieves the `poetry` binary path
+ */
+export function getPoetryBin(): string {
+  const bin = resolveBin(POETRY_BINARY);
+
+  if (!bin || isEmpty(bin)) {
+    throw new Error(
+      [
+        `Missing required CLI: '${POETRY_BINARY}'.`,
+        `See ${POETRY_URL} for how to install.`,
       ].join("\n")
     );
   }
@@ -150,7 +171,7 @@ export const ensureYtdlpLatest = once(
             [
               `Failed to auto-update: '${YTDLP_BINARY}'.`,
               `Please update manually, then try again.`,
-              `See ${YTDLP_REPO} for how to update.`,
+              `See ${YTDLP_URL} for how to update.`,
             ].join("\n")
           );
         }

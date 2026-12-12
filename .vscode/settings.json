@@ -13,10 +13,25 @@
     "mdx",
     "yaml"
   ],
+  "files.exclude": {
+    "**/__pycache__": true
+  },
+  "python.analysis.autoImportCompletions": true,
+  "python.analysis.indexing": true,
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "pylint.enabled": true,
+  "pylint.importStrategy": "fromEnvironment",
   "search.exclude": {
     "**/.yarn": true,
     "**/.pnp.*": true
   },
   "ts.tsdk.path": ".yarn/sdks/typescript/lib",
-  "ts.tsdk.promptToUseWorkspaceVersion": true
+  "ts.tsdk.promptToUseWorkspaceVersion": true,
+
+  "[python]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.formatOnSave": true
+  }
 }

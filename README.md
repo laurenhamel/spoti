@@ -1,6 +1,6 @@
 # `spoti`
 
-> Yet another Spotify music downloader
+> Yet another Spotify music downloader and CLI for music library management
 
 ## Overview
 
@@ -14,7 +14,12 @@ Spoti is a CLI tool that allows you to download Spotify tracks and playlists and
 
 ## Prerequisites
 
-- `node` (>=26)
+- `nvm`
+- `node` (v26)
+- `yarn` (v3.10)
+- `pyenv`
+- `python`
+- `poetry`
 - `ffmpeg`
 - `ffprobe`
 - `yt-dlp`
@@ -268,15 +273,41 @@ spoti tag [options] [file]
 ## Contributing
 
 1. Clone the repository:
+
    ```sh
    git clone https://github.com/laurenhamel/spoti
    ```
-2. Install dependencies:
+
+2. Use `nvm` to manage `node` version:
+
    ```sh
-   nvm use && yarn install
+   nvm use
    ```
-3. Create a global `npm` link:
+
+3. Use `pyenv` to manage `python` version:
+
+   ```sh
+   pyenv local
+   poetry env use $(pyenv which python)
+   ```
+
+4. Install dependencies:
+
+   ```sh
+   yarn install
+   poetry install
+   ```
+
+5. Run setup:
+
+   ```sh
+   yarn setup
+   ```
+
+6. Create a global `npm` link:
+
    ```sh
    npm link
    ```
-4. Happy hacking!
+
+7. Happy hacking!

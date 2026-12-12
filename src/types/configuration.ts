@@ -2,6 +2,7 @@
 import type { SpotiPluginsRegistry } from "../plugins/registry";
 import type { Tags } from "node-id3";
 import type { CamelCase, PascalCase } from "type-fest";
+import { type ApiModel } from "./api";
 
 export interface SpotiOptions {
   [key: string]: any;
@@ -30,6 +31,7 @@ export interface SpotiConfiguration extends Partial<SpotiOptions> {
    */
   cache?: boolean | SpotiCacheConfiguration;
 
+  api?: SpotiApiConfiguration;
   tags?: SpotiTagsConfiguration;
   sort?: SpotiSortConfiguration;
   spotify?: SpotiSpotifyConfiguration;
@@ -47,7 +49,55 @@ export type SpotiPluginsConfiguration<
   TPlugins extends AnySpotiPluginsConfiguration = AnySpotiPluginsConfiguration,
 > = TPlugins;
 
+export interface SpotiApiConfiguration {
+  /**
+   * Whether the included Python API should be used for supplemental genre inference and prediction
+   * @defaultValue true
+   */
+  enabled?: boolean;
+  /**
+   * The preferred Tensorflow API model for genre inference
+   * @defaultValue 'maest'
+   */
+  model?: ApiModel;
+  /**
+   * The sample size of top genres to include in inference outputs (i.e., top _k_)
+   * @defaultValue 20
+   */
+  sample?: number;
+  /**
+   * The API hostname to use, excluding a port number.
+   * @defaultValue 127.0.0.1
+   */
+  host?: string;
+  /**
+   * The API port number to use.
+   * @defaultValue 8000
+   */
+  port?: number;
+  /**
+   * A timeout in milliseconds for API startup.
+   * @defaultValue 30_000
+   */
+  timeout?: number;
+  /**
+   * The upper percentile of top genres to include in inference outputs
+   * @defaultValue 0.66
+   */
+  percentile?: number;
+  /**
+   * The maximum number of genres from the upper percentile to include in inference outputs
+   * @defaultValue 4
+   */
+  max?: number;
+}
+
 export interface SpotiCacheConfiguration {
+  /**
+   * Toggles caching on/off for API inferences.
+   * @remarks This will override the global/shared configuration.
+   */
+  api?: boolean;
   /**
    * Toggles caching on/off for query results.
    * @remarks This will override the global/shared configuration.

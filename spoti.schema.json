@@ -2,6 +2,10 @@
   "$ref": "#/definitions/SpotiConfigurationSchema",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
+    "ApiModel": {
+      "enum": ["effnet", "maest"],
+      "type": "string"
+    },
     "GenreMapperConfiguration": {
       "additionalProperties": false,
       "properties": {
@@ -43,9 +47,51 @@
       "required": ["com.spoti.GenreMapper"],
       "type": "object"
     },
+    "SpotiApiConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "Whether the included Python API should be used for supplemental genre inference and prediction",
+          "type": "boolean"
+        },
+        "host": {
+          "description": "The API hostname to use, excluding a port number.",
+          "type": "string"
+        },
+        "max": {
+          "description": "The maximum number of genres from the upper percentile to include in inference outputs",
+          "type": "number"
+        },
+        "model": {
+          "$ref": "#/definitions/ApiModel",
+          "description": "The preferred Tensorflow API model for genre inference"
+        },
+        "percentile": {
+          "description": "The upper percentile of top genres to include in inference outputs",
+          "type": "number"
+        },
+        "port": {
+          "description": "The API port number to use.",
+          "type": "number"
+        },
+        "sample": {
+          "description": "The sample size of top genres to include in inference outputs (i.e., top _k_)",
+          "type": "number"
+        },
+        "timeout": {
+          "description": "A timeout in milliseconds for API startup.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "SpotiCacheConfiguration": {
       "additionalProperties": false,
       "properties": {
+        "api": {
+          "description": "Toggles caching on/off for API inferences.",
+          "type": "boolean"
+        },
         "queries": {
           "description": "Toggles caching on/off for query results.",
           "type": "boolean"
@@ -67,6 +113,9 @@
         "$schema": {
           "description": "A JSON Schema URI that describes the structure of this configuration object",
           "type": "string"
+        },
+        "api": {
+          "$ref": "#/definitions/SpotiApiConfiguration"
         },
         "cache": {
           "anyOf": [

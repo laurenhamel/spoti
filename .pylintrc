@@ -1,0 +1,25 @@
+
+[MAIN]
+py-version = 3.10
+recursive = yes
+ignore-paths =
+  ^\.venv/
+  ^node_modules/
+  ^models/
+  ^api/typings/.*$
+extension-pkg-allow-list =
+  essentia
+
+[TYPECHECK]
+ignored-modules=essentia,essentia.standard
+
+[FORMAT]
+max-line-length = 100
+indent-string = '  '
+
+[MESSAGES CONTROL]
+disable =
+
+[DESIGN]
+max-args = 7
+max-locals = 15

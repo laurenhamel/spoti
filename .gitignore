@@ -21,3 +21,8 @@ tmp/
 
 .spoti/*
 .youtube/*
+
+.venv
+__pycache__/
+
+models/

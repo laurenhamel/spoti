@@ -1,10 +1,11 @@
 import { type Lastfm, type Musicbrainz } from "../models";
 import { invokePlugins } from "../plugins";
+import { type ApiGenre, type ApiGenreSelection, type ApiResult, type ApiModel } from "../types/api";
 import { AudioFormat } from "../types/audio";
 import { type SpotiOptions } from "../types/configuration";
 import { type DownloadTarget, type DownloadResult } from "../types/download";
 import { type TaggingResult } from "../types/tag";
-import { createLabel } from "../utils/console";
+import { createLabel, isDebuggingEnabled } from "../utils/console";
 import { Library } from "../utils/library";
 import { runSync } from "../utils/process";
 import { pool } from "../utils/promise";
@@ -19,6 +20,7 @@ import {
   isBoolean,
   map,
   merge,
+  trimEnd,
   trimStart,
   defaultTo,
   uniq,
@@ -27,7 +29,11 @@ import {
 import fetch from "node-fetch";
 import { type Tags, TagConstants } from "node-id3";
 import { platform } from "node:os";
-import { extname } from "node:path";
+import { cache } from "./cache";
+import { API_DEFAULTS, API_ENDPOINT, startApi } from "./api";
+import { readFile } from "node:fs/promises";
+import { basename, extname } from "node:path";
+import qs from 'qs';
 
 export const DEFAULT_GENRE_DELIMITER = ";";
 
@@ -130,15 +136,122 @@ export function stringifyGenres(
   return genres.join(`${delimiter} `);
 }
 
-async function generateGenreTag(
-  item: DownloadTarget
+export async function inferGenres<TOptions extends SpotiOptions>(path: string, options?: TOptions): Promise<string[]> {
+  const enabled = getConfigurationKey("api.enabled") ?? true;
+  
+  if (!enabled) return[];
+  
+  const inferences = await fetchGenreInferences(path, options);
+
+  if (!inferences) return [];
+
+  const { selected } = selectGenreInferences(path, inferences?.top_genres);
+
+  return map(selected, 'label');
+}
+
+export function selectGenreInferences(
+  path: string,
+  predictions: ApiGenre[],
+): ApiGenreSelection {
+  const percentile = getConfigurationKey("api.percentile") ?? API_DEFAULTS.percentile;
+  const max = getConfigurationKey("api.max") ?? API_DEFAULTS.max;
+
+  if (
+    !Number.isFinite(percentile) ||
+    percentile < 0 ||
+    percentile > 1 ||
+    !Number.isInteger(max) ||
+    max < 1
+  ) {
+    // Options are invalid
+    return {
+      selected: [],
+      candidates: [],
+      threshold: 0,
+    };
+  }
+
+  // No genre predictions
+  if (predictions.length === 0) {
+    return {
+      selected: [],
+      candidates: [],
+      threshold: 0,
+    };
+  }
+
+  const score = (a: ApiGenre, b: ApiGenre) => b.score - a.score;
+  const ranked = [...predictions].sort(score);
+  const index = Math.floor((1 - percentile) * (ranked.length - 1));
+  const threshold = ranked[index].score;
+  const candidates = ranked.filter((genre) => genre.score >= threshold);
+
+  return {
+    selected: candidates.slice(0, max),
+    candidates,
+    threshold,
+  };
+}
+
+async function fetchGenreInferences<TOptions extends SpotiOptions>(path: string, options?: TOptions): Promise<ApiResult | undefined> {
+  const [api] = await startApi();
+  const file = basename(path);
+  const audio = await readFile(path);
+  const form = new FormData();
+
+  
+  form.append(
+    "file",
+    new Blob([new Uint8Array(audio)]),
+    file,
+  );
+  
+  const caching = cache.enabled('api', options);
+  const model: ApiModel = getConfigurationKey("api.model") ?? API_DEFAULTS.model;
+  const sample: number = getConfigurationKey("api.sample") ?? API_DEFAULTS.sample;
+  
+  const params = '?' + qs.stringify({
+    model,
+    top_k: `${sample}`,
+    include_embedding: "true",
+    use_cache: `${caching}`,
+  });
+
+  const url = `${trimEnd(api, '/')}${API_ENDPOINT.analyze}${params}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    body: form,
+  });
+
+  if (!response.ok) {
+    if (isDebuggingEnabled('api')) {
+      const status = response.status;
+      const message = await response.text();
+      const error = new Error(`[${status}] ${message}`);
+      console.error(chalk.red(`API genre inference failed for track: '${file}'.`));
+      console.error(chalk.red.dim(error));
+    }
+
+    // Broken response
+    return;
+  }
+
+  return (await response.json()) as ApiResult;
+}
+
+async function generateGenreTag<TOptions extends SpotiOptions>(
+  item: DownloadTarget,
+  options?: TOptions,
 ): Promise<string | undefined> {
   const delimiter = defaultTo<string>(
     getConfigurationKey("tags.genreDelimiter"),
     DEFAULT_GENRE_DELIMITER
   );
 
-  const merging = (await getConfigurationKey("tags.mergeGenres")) ?? true;
+  const merging = getConfigurationKey("tags.mergeGenres") ?? true;
+  const inferences = getConfigurationKey('api.enabled') ?? true;
   const path = item.download.output?.path ?? item.download.path;
   const previous = merging ? (await Library.readTags(path))?.genre : undefined;
   const { item: track, search } = item;
@@ -151,6 +264,10 @@ async function generateGenreTag(
     ...parseLastfmGenres(lastfm, delimiter),
     ...parseMusicbrainzGenres(musicbrainz, delimiter),
   ];
+
+  if (!genres.length && inferences) {
+    genres.push(...(await inferGenres(path, options)));
+  }
 
   return genres.length ? stringifyGenres(genres) : undefined;
 }
@@ -170,7 +287,7 @@ export function generateMusicbrainzTags(
     : {};
 }
 
-export async function generateTrackTag(item: DownloadTarget): Promise<Tags> {
+export async function generateTrackTag<TOptions extends SpotiOptions>(item: DownloadTarget, options?: TOptions): Promise<Tags> {
   const result = item as DownloadTarget & { tags: Tags };
 
   const { item: track, download, search } = item;
@@ -193,7 +310,7 @@ export async function generateTrackTag(item: DownloadTarget): Promise<Tags> {
         title: track.name,
         artist: map(track.artists, "name").join(", "),
         album: track.album.name,
-        genre: await generateGenreTag(item),
+        genre: await generateGenreTag(item, options),
         year: track.album.release_date.split("-")[0],
         fileUrl: track.href,
         trackNumber: track.track_number.toString(),
@@ -241,7 +358,7 @@ export async function getTrackTag<
       item.download.path);
 
   const id = item.item.id;
-  const tags = Library.exists(path) ? await generateTrackTag(item) : undefined;
+  const tags = Library.exists(path) ? await generateTrackTag(item, options) : undefined;
 
   progress?.();
   return { id, path, tags };
