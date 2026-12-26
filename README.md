@@ -266,6 +266,8 @@ spoti tag [options] [file]
 
 This includes built-in support for Maest (default) and Effnet machine learning models to help identify Discogs genre classifications where genre tags are missing otherwise.
 
+> See [Maest](https://github.com/palonso/MAEST/blob/b667d608380b7e32dde28939fd2f09bbc8cf5e8c/models/discogs_labels.py) labels list.
+
 | Argument | Description                                     |
 | -------- | ----------------------------------------------- |
 | `[file]` | A audio file or Spoti metadata file (optional). |
