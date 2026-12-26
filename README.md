@@ -166,13 +166,18 @@ Sorts files in your music library into folders using the given format (e.g., `{y
 spoti sort [options] <format> [file]
 ```
 
-The format's `{placeholder}` values can support nested path selection (for objects and arrays) and/or regular expression pattern filtering (for strings and arrays of strings) using the following syntax:
+The format's `{placeholder}` values can support:
+
+1. Nested path selection (for objects and arrays)
+2. Regular expression pattern filtering (for strings and arrays of strings)
+
+These positional expressions can be passed using the following syntax:
 
 ```txt
 {<tag>(|<path>)?(|<pattern>)?}
 ```
 
-For example, to select the first genre in the parsed list of genres, only including genres with word characters (e.g., where `House` is valid but `House: Latin` is not):
+For example, to select the first genre in the parsed list of genres, only including genres with word characters (e.g., `House` is valid but `House: Latin` is not):
 
 ```txt
 {genres|0|^[\w]+$}
@@ -258,6 +263,8 @@ Update the ID3 tags of your music library.
 ```sh
 spoti tag [options] [file]
 ```
+
+This includes built-in support for Maest (default) and Effnet machine learning models to help identify Discogs genre classifications where genre tags are missing otherwise.
 
 | Argument | Description                                     |
 | -------- | ----------------------------------------------- |
