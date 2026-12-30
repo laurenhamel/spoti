@@ -152,6 +152,21 @@ export async function loadConfigurations<
 }
 
 /**
+ * Removes default options from option set to prevent conflicts with user overrides 
+ */
+function pruneDefaults<TConfiguration extends SpotiConfiguration>(initial: Partial<TConfiguration> = {}, options: Partial<TConfiguration>): TConfiguration {
+  const pruned: Partial<TConfiguration> = {};
+
+  for (const [key, value] of Object.entries(initial)) {
+    if (key in options && options[key] !== value) {
+      pruned[key as keyof typeof pruned] = options[key];
+    }
+  }
+
+  return pruned as TConfiguration;
+}
+
+/**
  * Detects and reports configuration layers in order of preference.
  */
 export function detectConfigurations<TConfiguration extends SpotiConfiguration>(
@@ -180,7 +195,7 @@ export function detectConfigurations<TConfiguration extends SpotiConfiguration>(
     },
     {
       source: SpotiConfigurationSource.CLI_OPTIONS,
-      data: options as TConfiguration,
+      data: pruneDefaults<TConfiguration>(initial, options),
     },
   ];
 }
