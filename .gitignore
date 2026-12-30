@@ -25,4 +25,4 @@ tmp/
 .venv
 __pycache__/
 
-models/
+/models/
