@@ -36,6 +36,7 @@ export interface SpotiConfiguration extends Partial<SpotiOptions> {
   sort?: SpotiSortConfiguration;
   spotify?: SpotiSpotifyConfiguration;
   youtube?: SpotiYoutubeConfiguration;
+  discogs?: SpotiDiscogsConfiguration;
   lastfm?: SpotiLastfmConfiguration;
   musicbrainz?: SpotiMusicbrainzConfiguration;
   plugins?: SpotiPluginsConfiguration<SpotiPluginsRegistry>;
@@ -163,6 +164,21 @@ export interface SpotiYoutubeConfiguration {
    */
   api?: {
     key?: string;
+  };
+}
+
+export interface SpotiDiscogsConfiguration {
+  /**
+   * Whether Discogs should be used as a source for tag data
+   * @defaultValue true
+   */
+  enabled?: boolean;
+  /**
+   * Credentials for the Discogs API
+   */
+  api?: {
+    key?: string;
+    secret?: string;
   };
 }
 

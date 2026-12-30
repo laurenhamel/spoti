@@ -18,7 +18,7 @@ export type MusicbrainzApiRequestMethod = RestApiRequestMethod;
 
 const MusicbrainzApiService = new RestApi({
   api: "https://musicbrainz.org/ws/2",
-  debug: "spotify",
+  debug: "musicbrainz",
   redirect: "follow",
   endpoints: {
     getRecording: {

@@ -132,6 +132,9 @@
           "description": "Whether to output debugging information",
           "type": "boolean"
         },
+        "discogs": {
+          "$ref": "#/definitions/SpotiDiscogsConfiguration"
+        },
         "lastfm": {
           "$ref": "#/definitions/SpotiLastfmConfiguration"
         },
@@ -160,6 +163,29 @@
         },
         "youtube": {
           "$ref": "#/definitions/SpotiYoutubeConfiguration"
+        }
+      },
+      "type": "object"
+    },
+    "SpotiDiscogsConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "api": {
+          "additionalProperties": false,
+          "description": "Credentials for the Discogs API",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "secret": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "enabled": {
+          "description": "Whether Discogs should be used as a source for tag data",
+          "type": "boolean"
         }
       },
       "type": "object"

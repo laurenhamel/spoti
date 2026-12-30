@@ -1,4 +1,4 @@
-import { type Lastfm, type Musicbrainz } from "../models";
+import { type Discogs, type Lastfm, type Musicbrainz } from "../models";
 import { invokePlugins } from "../plugins";
 import { type ApiGenre, type ApiGenreSelection, type ApiResult, type ApiModel } from "../types/api";
 import { AudioFormat } from "../types/audio";
@@ -34,6 +34,7 @@ import { API_DEFAULTS, API_ENDPOINT, startApi } from "./api";
 import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import qs from 'qs';
+import { getDiscogsGenres } from "./discogs";
 
 export const DEFAULT_GENRE_DELIMITER = ";";
 
@@ -111,6 +112,24 @@ export function parseMusicbrainzGenres(
     ...parseGenres(map(recording.filter(filterThreshold), "name"), delimiter),
     ...parseGenres(map(artist.filter(filterThreshold), "name"), delimiter),
   ];
+}
+
+export function parseDiscogsGenres(
+  discogs?: Discogs.Release,
+  delimiter: string = DEFAULT_GENRE_DELIMITER
+): string[] {
+  const enabled = defaultTo<boolean>(
+    getConfigurationKey("discogs.enabled"),
+    true
+  );
+
+  if (!enabled) return [];
+
+  const genres = discogs?.genre ?? [];
+  const styles = discogs?.style ?? [];
+  const qualified = getDiscogsGenres(genres, styles);
+
+  return [...parseGenres(qualified, delimiter)];
 }
 
 export function parseLastfmGenres(
@@ -256,12 +275,13 @@ async function generateGenreTag<TOptions extends SpotiOptions>(
   const previous = merging ? (await Library.readTags(path))?.genre : undefined;
   const { item: track, search } = item;
   const { artists } = track;
-  const { lastfm, musicbrainz } = search;
+  const { lastfm, musicbrainz, discogs } = search;
 
   const genres = [
     ...parseGenres(previous, delimiter),
     ...parseGenres(artists[0].genres?.[0], delimiter),
     ...parseLastfmGenres(lastfm, delimiter),
+    ...parseDiscogsGenres(discogs, delimiter),
     ...parseMusicbrainzGenres(musicbrainz, delimiter),
   ];
 

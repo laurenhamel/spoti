@@ -11,7 +11,7 @@ export type LastfmApiRequestMethod = RestApiRequestMethod;
 
 const LastfmApiService = new RestApi({
   api: "https://ws.audioscrobbler.com/2.0",
-  debug: "spotify",
+  debug: "lastfm",
   endpoints: {
     getTrackInfo: {
       method: RestApiMethod.GET,

@@ -1,4 +1,4 @@
-import type { Lastfm, Youtube, Spotify, Musicbrainz } from "../models";
+import type { Discogs, Lastfm, Youtube, Spotify, Musicbrainz } from "../models";
 import type { SpotiOptions } from "./configuration";
 import type { MaybeLibraryFile } from "./library";
 
@@ -6,6 +6,7 @@ export type SearchResult = {
   track: Spotify.Track;
   youtube?: Youtube.Song;
   lastfm?: Lastfm.Track;
+  discogs?: Discogs.Release;
   musicbrainz?: Musicbrainz.Recording;
 };
 

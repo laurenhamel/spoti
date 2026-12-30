@@ -1,9 +1,11 @@
 import {
+  type Discogs,
   type Lastfm,
   type Musicbrainz,
   Spotify,
   type Youtube,
 } from "../models";
+import { DiscogsApi } from "../services/providers/DiscogsApi";
 import { LastfmApi } from "../services/providers/LastfmApi";
 import { MusicbrainzApi } from "../services/providers/MusicbrainzApi";
 import { YoutubeApi } from "../services/providers/YoutubeApi";
@@ -222,6 +224,34 @@ async function searchLastfm<
   }
 }
 
+async function searchDiscogs<
+  TOptions extends SpotiOptions & { cache?: boolean },
+>(item: Spotify.Item, _options?: TOptions): Promise<Discogs.Release | undefined> {
+  const enabled = defaultTo<boolean>(
+    getConfigurationKey("discogs.enabled"),
+    true
+  );
+
+  if (!enabled) return;
+
+  const { artists, name: track } = item.item;
+  const artist = map(artists, "name")[0]
+
+  try {
+      const { results } = await DiscogsApi.searchTrack<Discogs.ReleaseResults>({
+        track,
+        artist
+      });
+
+    return results[0];
+  } catch (e) {
+    // If we cannot acquire search results, then the song may not exist on Discogs
+    const error = e as Error;
+    isDebuggingEnabled("search", "search:discogs", "discogs") &&
+      console.error(chalk.dim(error));
+  }
+}
+
 async function searchMusicbrainz<
   TOptions extends SpotiOptions & { cache?: boolean },
 >(
@@ -284,16 +314,17 @@ export async function searchSong<
 
   const track = item.item;
 
-  const [youtube, lastfm] = await Promise.all([
+  const [youtube, lastfm, discogs] = await Promise.all([
     searchYoutube(item, options),
     searchLastfm(item, options),
+    searchDiscogs(item, options),
   ]);
 
   const musicbrainz = lastfm
     ? await searchMusicbrainz(lastfm, options)
     : undefined;
 
-  const search = { track, youtube, lastfm, musicbrainz };
+  const search = { track, youtube, lastfm, discogs, musicbrainz };
 
   cacheSearchResult(item, search);
   progress?.();
