@@ -855,8 +855,17 @@ export class Library {
     }[] = [];
 
     const files: LibraryFile[] = [];
+    const dispatch = pool(25);
 
-    for (const file of manifest.files) {
+    const tasks = manifest.files.map(file => async () => {
+      const label = Library.title(file.file);
+
+      const progress = new Progress({
+        label,
+        color: chalk.cyan.dim,
+        total: 1,
+      }) 
+
       if (file.item) {
         const track = file.item.item;
         const id = track.id;
@@ -868,8 +877,12 @@ export class Library {
       }
 
       scanning?.increment();
-    }
+      progress.increment();
+      progress.done();
+      setTimeout(() => progress.remove(), 250);
+    });
 
+    await dispatch(tasks);
     scanning?.done();
 
     const known = await getSpotifyTracks(map(ids, "id"), options);
