@@ -14,6 +14,7 @@ export default defineConfig(
   globalIgnores([
     ".git",
     ".spoti",
+    ".venv",
     ".yarn",
     ".youtube",
     "dist",
