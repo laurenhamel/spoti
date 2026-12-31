@@ -391,10 +391,10 @@ function refreshTrackTags<TOptions extends SpotiOptions & { dry?: boolean }>(
   if (platform() !== "darwin") return;
 
   // Ask Spotlight to recursively reimport all files
-  runSync(`mdimport -i ${Library.dir}`);
+  runSync("mdimport", ["-i", Library.dir]);
 
   // Reset Quick Look's thumbnail cache
-  runSync("qlmanage -r cache");
+  runSync("qlmanage", ["-r", "cache"]);
 }
 
 export async function addTrackTag<

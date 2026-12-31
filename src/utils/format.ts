@@ -18,8 +18,19 @@ import {
 import { dirname, basename, join, extname } from "node:path";
 import size from "pretty-bytes";
 import duration from "pretty-ms";
+import { type VideoFormat } from "../types/video";
 
 const DEFAULT_PLACEHOLDER_DELIMITER = "|";
+
+/**
+ * Detect that audio/video file format
+ * @param file - The file to retrieve the format of
+ * @returns
+ */
+export function detectFormat<TFormat extends AudioFormat | VideoFormat = AudioFormat | VideoFormat,
+  >(file: string): TFormat {
+    return trimStart(extname(file), ".") as TFormat;
+  }
 
 export class Format {
   /**

@@ -18,6 +18,11 @@ const YTDLP_URL = "https://github.com/yt-dlp/yt-dlp";
 const POETRY_BINARY = "poetry";
 const POETRY_URL = "https://python-poetry.org/"
 
+const FFMPEG_BINARY = "ffmpeg";
+const FFMPEG_URL = "https://ffmpeg.org/";
+
+const FFPROBE_BINARY = "ffprobe";
+
 const CHROMIUM_CACHE: Partial<Record<NodeJS.Platform, string>> = {
   darwin: "<%= home %>/Library/Caches/ms-playwright",
   win32: "<%= home %>/AppData/Local/ms-playwright",
@@ -79,17 +84,53 @@ export function getPoetryBin(): string {
 }
 
 /**
+ * Retrieves the `ffmpeg` binary path
+ */
+export function getFfmpegBin(): string {
+  const bin = resolveBin(FFMPEG_BINARY);
+
+  if (!bin || isEmpty(bin)) {
+    throw new Error(
+      [
+        `Missing required CLI: '${FFMPEG_BINARY}'.`,
+        `See ${FFMPEG_URL} for how to install.`,
+      ].join("\n")
+    );
+  }
+
+  return bin;
+}
+
+/**
+ * Retrieves the `ffprobe` binary path
+ */
+export function getFfprobeBin(): string {
+  const bin = resolveBin(FFPROBE_BINARY);
+
+  if (!bin || isEmpty(bin)) {
+    throw new Error(
+      [
+        `Missing required CLI: '${FFPROBE_BINARY}'.`,
+        `See ${FFMPEG_URL} for how to install.`,
+      ].join("\n")
+    );
+  }
+
+  return bin;
+}
+
+/**
  * Verifies that macOS 13 is using `playwright@1.47.0` or older.
  */
 export const checkPlaywrightVersion = once((): void => {
   if (platform() !== "darwin") return;
 
-  const os = Number(runSync("sw_vers -productVersion").split(".")[0]);
+  const os = Number(runSync("sw_vers", ["-productVersion"]).split(".")[0]);
 
   if (os > 13) return;
 
   const playwright = getPlaywrightBin();
-  const version = runSync(`${playwright} --version`).split(" ")[1];
+  const version = runSync(playwright, ["--version"]).split(" ")[1];
 
   if (semver.gt(version, PLAYWRIGHT_VERSION)) {
     throw new Error(
@@ -110,10 +151,10 @@ export const ensureChromiumInstalled = once((): void => {
   const versions = globSync("chromium-*", { cwd: cache });
 
   if (!versions.length) {
-    const playwright = resolveBin(PLAYWRIGHT_BINARY, true);
+    const playwright = resolveBin(PLAYWRIGHT_BINARY, true)!;
 
     // Attempt to install Chromium.
-    runSync(`${playwright} install --with-deps chromium`, {
+    runSync(playwright, ["install", "--with-deps", "chromium"], {
       stdio: "inherit",
     });
   }
@@ -126,8 +167,8 @@ export const ensureYtdlpLatest = once(
   <TOptions extends SpotiOptions>(options?: TOptions): void => {
     const os = platform();
     const ytdlp = getYtdlpBin();
-    const version = runSync(`${ytdlp} --version`).split(".");
-    const json = runSync(`curl ${YTDLP_LATEST}`);
+    const version = runSync(ytdlp, ["--version"]).split(".");
+    const json = runSync("curl", [YTDLP_LATEST]);
     const target = JSON.parse(json).tag_name.split(".");
     const current = new Date(`${version[0]}-${version[1]}-${version[2]}`);
     const latest = new Date(`${target[0]}-${target[1]}-${target[2]}`);
@@ -141,12 +182,12 @@ export const ensureYtdlpLatest = once(
         console.log(`Updating 'yt-dlp' from ${from} → ${to}`);
       }
 
-      const updateNative = () => runSync(`${ytdlp} -U`);
-      const updatePip = () => runSync(`pip install ${YTDLP_BINARY} -U`);
-      const updateBrew = () => runSync(`brew upgrade ${YTDLP_BINARY}`);
-      const updateScoop = () => runSync(`scoop update ${YTDLP_BINARY}`);
-      const updateChoco = () => runSync(`choco upgrade ${YTDLP_BINARY}`);
-      const updateWinget = () => runSync(`winget upgrade ${YTDLP_BINARY}`);
+      const updateNative = () => runSync(ytdlp, ["-U"]);
+      const updatePip = () => runSync("pip", ["install", YTDLP_BINARY, "-U"]);
+      const updateBrew = () => runSync("brew", ["upgrade", YTDLP_BINARY]);
+      const updateScoop = () => runSync("scoop", ["update", YTDLP_BINARY]);
+      const updateChoco = () => runSync("choco", ["upgrade", YTDLP_BINARY]);
+      const updateWinget = () => runSync("winget", ["upgrade", YTDLP_BINARY]);
 
       const updates: (() => string)[] = [
         updateNative,

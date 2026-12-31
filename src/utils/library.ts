@@ -17,16 +17,16 @@ import { type ProgressOptions } from "../types/progress";
 import { VideoFormat } from "../types/video";
 import { globSync } from "../utils/glob";
 import { mergeOptions } from "./action";
-import { Audio } from "./audio";
 import { getConfigurationKey } from "./configuration";
 import { createLabel } from "./console";
 import { prepareDownloadTargets } from "./downloads";
-import { Format } from "./format";
+import { getFileDuration } from "./ffprobe";
+import { detectFormat, Format } from "./format";
 import { mergeAndConcat } from "./helpers";
 import { Metadata } from "./metadata";
-import { runSync } from "./process";
+import { getFileName, getFilePath } from "./path";
 import { Progress } from "./progress";
-import { pool, Deferred } from "./promise";
+import { pool, Deferred, sleep } from "./promise";
 import { searchType } from "./search";
 import {
   getSpotifyTracks,
@@ -46,7 +46,7 @@ import {
   writeFileSync,
   utimesSync,
 } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, extname } from "node:path";
 import { type Readable } from "node:stream";
 
 const { Promise: ID3 } = id3;
@@ -173,7 +173,7 @@ export class Library {
    */
   static parse(target: string): LibraryItem {
     const file = this.file(target);
-    const format = Audio.format(file);
+    const format = detectFormat(file);
     const title = this.title(file);
     const path = this.path(file, format);
     const size = this.size(file);
@@ -494,11 +494,7 @@ export class Library {
    * @returns
    */
   static path(file: string, format?: AudioFormat | VideoFormat): string {
-    const ext = extname(file);
-    const base = basename(file, ext);
-    const extension = format ? `.${format}` : ext;
-    const filename = base + extension;
-    return join(this.dir, filename);
+    return getFilePath(file, format, this.dir);
   }
 
   /**
@@ -508,7 +504,7 @@ export class Library {
    * @returns
    */
   static file(path: string, format?: AudioFormat | VideoFormat): string {
-    return basename(this.path(path, format));
+    return getFileName(path, format, this.dir);
   }
 
   /**
@@ -530,7 +526,7 @@ export class Library {
   static new(
     dest: string,
     length?: number,
-    format: AudioFormat | VideoFormat = Audio.format(dest)
+    format: AudioFormat | VideoFormat = detectFormat(dest)
   ): Promise<{
     path: string;
     file: string;
@@ -673,9 +669,6 @@ export class Library {
    * @returns
    */
   static duration(file: string, tags?: Tags, value = 0): number {
-    // prettier-ignore
-    const name = '"' + this.file(file).replace(/"/g, '\\"') + '"';
-
     let duration = value;
 
     if (!duration && tags) {
@@ -685,25 +678,7 @@ export class Library {
     }
 
     if (!duration && this.exists(file)) {
-      const stdout = runSync(
-        "ffprobe" +
-          " " +
-          [
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            `${name}`,
-          ].join(" "),
-        {
-          cwd: this.dir,
-          shell: true,
-        }
-      );
-
-      duration = parseFloat(stdout.trim()) * 1000;
+      duration = getFileDuration(file, this.dir);
     }
 
     return duration;
@@ -879,7 +854,8 @@ export class Library {
       scanning?.increment();
       progress.increment();
       progress.done();
-      setTimeout(() => progress.remove(), 250);
+      await sleep(100);
+      progress.remove();
     });
 
     await dispatch(tasks);

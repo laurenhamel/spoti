@@ -2,18 +2,16 @@ import { AudioFormat } from "../types/audio";
 import { type SpotiOptions } from "../types/configuration";
 import { type ConversionResult } from "../types/convert";
 import { type DownloadResult } from "../types/download";
-import { type VideoFormat } from "../types/video";
 import { createLabel } from "../utils/console";
 import { Format } from "../utils/format";
-import { runSync } from "../utils/process";
 import { pool } from "../utils/promise";
 import { Library } from "./library";
 import { Progress } from "./progress";
 import chalk from "chalk";
-import { trimStart } from "lodash-es";
 import { renameSync } from "node:fs";
 import { basename } from "node:path";
 import { extname } from "path";
+import { convertFileFormat } from "./ffmpeg";
 
 export async function convertAudioFile<
   TOptions extends SpotiOptions & { format?: AudioFormat },
@@ -107,17 +105,6 @@ export class Audio {
   static readonly DEFAULT_FORMAT: AudioFormat = AudioFormat.MP3;
 
   /**
-   * Detect that audio/video file format
-   * @param file - The file to retrieve the format of
-   * @returns
-   */
-  static format<
-    TFormat extends AudioFormat | VideoFormat = AudioFormat | VideoFormat,
-  >(file: string): TFormat {
-    return trimStart(extname(file), ".") as TFormat;
-  }
-
-  /**
    * Convert the audio/video file to another format via ffmpeg
    * @param src - The source file
    * @param dest - The destination file
@@ -133,28 +120,7 @@ export class Audio {
       return;
     }
 
-    const type = options?.output ?? "audio";
-    const codec = type === "video" ? "v" : "a";
-    const input = '"' + Library.file(src).replace(/"/g, '\\"') + '"';
-    const output = '"' + Library.file(dest).replace(/"/g, '\\"') + '"';
-
-    const args = [
-      "-i",
-      input,
-      "-y",
-      ...(type === "audio" ? ["-vn"] : []),
-      `-c:${codec}`,
-      "libmp3lame",
-      "-q:a",
-      "0",
-      output,
-    ];
-
-    runSync("ffmpeg" + " " + args.join(" "), {
-      shell: true,
-      encoding: "utf-8",
-      cwd: Library.dir,
-    });
+    convertFileFormat(src, dest, Library.dir, options?.output);
 
     Library.set(dest, Library.parse(dest));
     Library.remove(src);
