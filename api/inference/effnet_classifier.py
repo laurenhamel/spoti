@@ -1,4 +1,5 @@
 """Defines an `EffnetClassifier` class"""
+
 from typing import Any
 
 import numpy as np
@@ -29,7 +30,7 @@ class EffnetClassifier(AbstractClassifier):
       graphFilename=str(self.embedding_model_file),
       output="PartitionedCall:1",
     )
-  
+
   def construct_genre_model(self) -> Any:
     """A Tensorflow model for genre predictions"""
     return TensorflowPredict2D(
@@ -56,13 +57,8 @@ class EffnetClassifier(AbstractClassifier):
       dtype=np.float32,
     )
 
-    if (
-      embeddings.ndim != 2
-      or embeddings.shape[1] != self.embedding_dimensions
-    ):
-      raise ValueError(
-        f"Unexpected embedding shape: {embeddings.shape}"
-      )
+    if embeddings.ndim != 2 or embeddings.shape[1] != self.embedding_dimensions:
+      raise ValueError(f"Unexpected embedding shape: {embeddings.shape}")
 
     # Predict all 400 genre scores for each patch.
     patch_predictions = np.asarray(
@@ -70,13 +66,8 @@ class EffnetClassifier(AbstractClassifier):
       dtype=np.float32,
     )
 
-    if (
-      patch_predictions.ndim != 2
-      or patch_predictions.shape[1] != len(self.classes)
-    ):
-      raise ValueError(
-        f"Unexpected prediction shape: {patch_predictions.shape}"
-      )
+    if patch_predictions.ndim != 2 or patch_predictions.shape[1] != len(self.classes):
+      raise ValueError(f"Unexpected prediction shape: {patch_predictions.shape}")
 
     # Aggregate patch-level predictions into track-level predictions.
     mean_scores = np.mean(patch_predictions, axis=0)
@@ -90,12 +81,14 @@ class EffnetClassifier(AbstractClassifier):
       label = self.classes[int(index)]
       category, separator, style = label.partition("---")
 
-      all_genres.append({
-        "label": label,
-        "category": category if separator else None,
-        "style": style if separator else label,
-        "score": float(mean_scores[index]),
-      })
+      all_genres.append(
+        {
+          "label": label,
+          "category": category if separator else None,
+          "style": style if separator else label,
+          "score": float(mean_scores[index]),
+        }
+      )
 
     result = {
       "model": self.version,
@@ -111,5 +104,3 @@ class EffnetClassifier(AbstractClassifier):
       result["embedding"] = mean_embedding.tolist()
 
     return result
-
-  

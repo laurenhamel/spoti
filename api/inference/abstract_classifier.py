@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 MODELS = ROOT / "models"
 
+
 class AbstractClassifier(ABC):
   """A blueprint for audio inference classifiers"""
 
@@ -32,7 +33,7 @@ class AbstractClassifier(ABC):
   def cache(self) -> Cache:
     """A local,file-based caching mechanism"""
     return Cache()
-  
+
   @property
   @abstractmethod
   def version(self) -> str:
@@ -97,7 +98,7 @@ class AbstractClassifier(ABC):
     return result
 
   def validate_model_files(self) -> None:
-    """Validates expected model files are available locally"""  
+    """Validates expected model files are available locally"""
     required = [
       self.embedding_model_file,
       self.genre_model_file,
@@ -108,9 +109,7 @@ class AbstractClassifier(ABC):
 
     if missing:
       raise FileNotFoundError(
-      "Missing model file(s): "
-      + ", ".join(missing)
-      + ". Run 'yarn setup' to fix."
+        "Missing model file(s): " + ", ".join(missing) + ". Run 'yarn setup' to fix."
       )
 
   embedding_model: Any
@@ -137,9 +136,7 @@ class AbstractClassifier(ABC):
     self.classes = metadata["classes"]
 
     if len(self.classes) != 400:
-      raise ValueError(
-        f"Expected 400 genre labels, found {len(self.classes)}"
-      )
+      raise ValueError(f"Expected 400 genre labels, found {len(self.classes)}")
 
     # Load each model once and reuse it for every track.
     self.embedding_model = self.construct_embedding_model()
@@ -150,4 +147,3 @@ class AbstractClassifier(ABC):
     """Computes a hash for a given audio"""
     normalized = np.asarray(audio, dtype="<f4")
     return hashlib.sha256(normalized.tobytes()).hexdigest()
-  

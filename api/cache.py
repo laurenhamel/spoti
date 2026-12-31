@@ -9,7 +9,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 
-CACHE =  ROOT / ".spoti/cache/inference"
+CACHE = ROOT / ".spoti/cache/inference"
+
 
 class Cache:
   """Enables a local, file-based caching mechanism"""
@@ -24,9 +25,9 @@ class Cache:
   def has(self, key: str) -> bool:
     """Determines whether given key exists within the cache"""
     path = self.path(key)
-    
+
     return path.is_file()
-    
+
   def get(self, key: str) -> dict[str, Any] | None:
     """Gets the cache contents for the given key"""
     path = self.path(key)
@@ -88,5 +89,3 @@ class Cache:
     serialized = json.dumps(config, sort_keys=True, separators=(",", ":"))
 
     return hashlib.sha256(serialized.encode()).hexdigest()
-
-  

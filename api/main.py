@@ -1,4 +1,3 @@
-
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,7 +17,8 @@ MAX_UPLOAD_BYTES = 100 * 1024 * 1024  # 100 MB
 
 ModelName = Literal["effnet", "maest"]
 
-DEFAULT_MODEL: ModelName = 'maest'
+DEFAULT_MODEL: ModelName = "maest"
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -45,6 +45,7 @@ api = FastAPI(
   lifespan=lifespan,
 )
 
+
 @api.get("/health")
 def health():
   """Indicates health status of API"""
@@ -54,10 +55,7 @@ def health():
     "status": "ok",
     "title": api.title,
     "version": api.version,
-    "models": {
-      name: True
-      for name in classifiers
-    },
+    "models": {name: True for name in classifiers},
   }
 
 
@@ -77,8 +75,8 @@ async def analyze_audio(
 
   if classifier is None:
     raise HTTPException(
-        status_code=503,
-        detail=f"The {model} model is not available.",
+      status_code=503,
+      detail=f"The {model} model is not available.",
     )
 
   if not file.filename:
@@ -113,11 +111,7 @@ async def analyze_audio(
       temp_path = Path(temp_file.name)
 
     result = await run_in_threadpool(
-      classifier.analyze_file,
-      temp_path,
-      top_k,
-      include_embedding,
-      use_cache
+      classifier.analyze_file, temp_path, top_k, include_embedding, use_cache
     )
 
     return {
