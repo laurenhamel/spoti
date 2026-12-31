@@ -7,7 +7,7 @@ export interface Pagination {
       next: string;
     };
     items: number;
-  }
+  };
 }
 
 export interface Community {

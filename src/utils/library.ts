@@ -832,14 +832,14 @@ export class Library {
     const files: LibraryFile[] = [];
     const dispatch = pool(25);
 
-    const tasks = manifest.files.map(file => async () => {
+    const tasks = manifest.files.map((file) => async () => {
       const label = Library.title(file.file);
 
       const progress = new Progress({
         label,
         color: chalk.cyan.dim,
         total: 1,
-      }) 
+      });
 
       if (file.item) {
         const track = file.item.item;

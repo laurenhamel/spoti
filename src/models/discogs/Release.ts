@@ -1,5 +1,5 @@
-import type { Search, SearchResults } from './Search';
+import type { Search, SearchResults } from "./Search";
 
-export type ReleaseResults = SearchResults<'release'>;
+export type ReleaseResults = SearchResults<"release">;
 
-export type Release = Search<'release'>;
+export type Release = Search<"release">;

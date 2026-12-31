@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { SpotiPluginsRegistry } from "../plugins/registry";
+import { type ApiModel } from "./api";
 import type { Tags } from "node-id3";
 import type { CamelCase, PascalCase } from "type-fest";
-import { type ApiModel } from "./api";
 
 export interface SpotiOptions {
   [key: string]: any;

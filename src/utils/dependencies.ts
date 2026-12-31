@@ -12,11 +12,12 @@ const PLAYWRIGHT_BINARY = "playwright";
 
 // prettier-ignore
 const YTDLP_BINARY = "yt-dlp";
-const YTDLP_LATEST = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
+const YTDLP_LATEST =
+  "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
 const YTDLP_URL = "https://github.com/yt-dlp/yt-dlp";
 
 const POETRY_BINARY = "poetry";
-const POETRY_URL = "https://python-poetry.org/"
+const POETRY_URL = "https://python-poetry.org/";
 
 const FFMPEG_BINARY = "ffmpeg";
 const FFMPEG_URL = "https://ffmpeg.org/";

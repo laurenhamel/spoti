@@ -5,13 +5,13 @@ import { type DownloadResult } from "../types/download";
 import { createLabel } from "../utils/console";
 import { Format } from "../utils/format";
 import { pool } from "../utils/promise";
+import { convertFileFormat } from "./ffmpeg";
 import { Library } from "./library";
 import { Progress } from "./progress";
 import chalk from "chalk";
 import { renameSync } from "node:fs";
 import { basename } from "node:path";
 import { extname } from "path";
-import { convertFileFormat } from "./ffmpeg";
 
 export async function convertAudioFile<
   TOptions extends SpotiOptions & { format?: AudioFormat },

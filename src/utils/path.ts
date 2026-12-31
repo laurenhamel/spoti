@@ -1,11 +1,11 @@
+import { type AudioFormat } from "../types/audio";
+import { type VideoFormat } from "../types/video";
 import { runSync } from "./process";
 import { compact, isEmpty, uniq } from "lodash-es";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, resolve, extname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type AudioFormat } from "../types/audio";
-import { type VideoFormat } from "../types/video";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -111,7 +111,11 @@ export function resolveBin(
  * @param cwd - The current working directory
  * @returns
  */
-export function getFilePath(file: string, format?: AudioFormat | VideoFormat, cwd: string = process.cwd()): string {
+export function getFilePath(
+  file: string,
+  format?: AudioFormat | VideoFormat,
+  cwd: string = process.cwd()
+): string {
   const ext = extname(file);
   const base = basename(file, ext);
   const extension = format ? `.${format}` : ext;
@@ -125,6 +129,10 @@ export function getFilePath(file: string, format?: AudioFormat | VideoFormat, cw
  * @param format - The expected format of the file
  * @returns
  */
-export function getFileName(path: string, format?: AudioFormat | VideoFormat, cwd: string = process.cwd()): string {
+export function getFileName(
+  path: string,
+  format?: AudioFormat | VideoFormat,
+  cwd: string = process.cwd()
+): string {
   return basename(getFilePath(path, format, cwd));
 }

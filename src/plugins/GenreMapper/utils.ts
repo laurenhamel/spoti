@@ -58,12 +58,12 @@ export function mapGenres(
     let matched = false;
 
     for (const { pattern, output } of rules) {
-      if ((pattern.test(genre))) {
+      if (pattern.test(genre)) {
         matched = true;
 
         output.forEach((item) => {
           const value = genre.replace(pattern, item);
-          results.add(value)
+          results.add(value);
         });
       }
     }

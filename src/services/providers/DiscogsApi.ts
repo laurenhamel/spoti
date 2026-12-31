@@ -30,17 +30,17 @@ const DiscogsApiService = new RestApi({
       rateLimit: {
         limit: 60,
         interval: 60_000,
-      }
+      },
     }),
     retry: new RetryAdapter(),
     headers: new HeaderAdapter({
       headers: () => {
-        const key = getConfigurationKey('discogs.api.key');
-        const secret = getConfigurationKey('discogs.api.secret');
+        const key = getConfigurationKey("discogs.api.key");
+        const secret = getConfigurationKey("discogs.api.secret");
 
         return {
           "User-Agent": DISCOGS_USER_AGENT,
-          "Authorization": `Discogs key=${key}, secret=${secret}`,
+          Authorization: `Discogs key=${key}, secret=${secret}`,
         };
       },
     }),

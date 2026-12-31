@@ -1,4 +1,4 @@
-export type ApiModel = 'maest' | 'effnet';
+export type ApiModel = "maest" | "effnet";
 
 export interface ApiResult {
   filename: string;

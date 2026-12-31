@@ -1,23 +1,15 @@
-
-import {
-  mkdir,
-  rename,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
 import { resolveRoot } from "../src/utils/path";
-import yargs from 'yargs';
-import { hideBin } from 'yargs/helpers';
-
-import {  resolve } from "node:path";
+import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
 
 interface Asset {
   filename: string;
   url: string;
 }
 
-const MODELS = resolveRoot('models/');
+const MODELS = resolveRoot("models/");
 
 const ASSETS: Asset[] = [
   {
@@ -73,7 +65,7 @@ async function downloadAsset(asset: Asset): Promise<void> {
   const destination = resolve(MODELS, asset.filename);
   const temporaryFile = `${destination}.download`;
 
-  if (!force && await fileExists(destination)) {
+  if (!force && (await fileExists(destination))) {
     console.log(`Already downloaded: ${asset.filename}`);
     return;
   }
@@ -84,9 +76,7 @@ async function downloadAsset(asset: Asset): Promise<void> {
     const response = await fetch(asset.url);
 
     if (!response.ok) {
-      throw new Error(
-        `HTTP ${response.status}: ${response.statusText}`,
-      );
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
 
     const data = Buffer.from(await response.arrayBuffer());
@@ -107,7 +97,7 @@ async function downloadAsset(asset: Asset): Promise<void> {
     throw new Error(
       `Failed to download ${asset.filename}: ${
         error instanceof Error ? error.message : String(error)
-      }`,
+      }`
     );
   }
 }

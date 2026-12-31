@@ -2,6 +2,7 @@
 import { type Spotify } from "../models";
 import { AudioFormat } from "../types/audio";
 import { type MaybeLibraryFile } from "../types/library";
+import { type VideoFormat } from "../types/video";
 import {
   compact,
   map,
@@ -18,7 +19,6 @@ import {
 import { dirname, basename, join, extname } from "node:path";
 import size from "pretty-bytes";
 import duration from "pretty-ms";
-import { type VideoFormat } from "../types/video";
 
 const DEFAULT_PLACEHOLDER_DELIMITER = "|";
 
@@ -27,10 +27,11 @@ const DEFAULT_PLACEHOLDER_DELIMITER = "|";
  * @param file - The file to retrieve the format of
  * @returns
  */
-export function detectFormat<TFormat extends AudioFormat | VideoFormat = AudioFormat | VideoFormat,
-  >(file: string): TFormat {
-    return trimStart(extname(file), ".") as TFormat;
-  }
+export function detectFormat<
+  TFormat extends AudioFormat | VideoFormat = AudioFormat | VideoFormat,
+>(file: string): TFormat {
+  return trimStart(extname(file), ".") as TFormat;
+}
 
 export class Format {
   /**

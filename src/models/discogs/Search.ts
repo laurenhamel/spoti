@@ -1,5 +1,5 @@
-import type { Format } from './Format';
-import type { Community, Pagination } from './shared';
+import type { Format } from "./Format";
+import type { Community, Pagination } from "./shared";
 
 export interface SearchResults<TType extends string = string> {
   [key: string]: unknown;

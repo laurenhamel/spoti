@@ -152,9 +152,12 @@ export async function loadConfigurations<
 }
 
 /**
- * Removes default options from option set to prevent conflicts with user overrides 
+ * Removes default options from option set to prevent conflicts with user overrides
  */
-function pruneDefaults<TConfiguration extends SpotiConfiguration>(initial: Partial<TConfiguration> = {}, options: Partial<TConfiguration>): TConfiguration {
+function pruneDefaults<TConfiguration extends SpotiConfiguration>(
+  initial: Partial<TConfiguration> = {},
+  options: Partial<TConfiguration>
+): TConfiguration {
   const pruned: Partial<TConfiguration> = {};
 
   for (const [key, value] of Object.entries(initial)) {

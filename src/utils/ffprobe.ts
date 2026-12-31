@@ -9,7 +9,9 @@ export function getFileDuration(path: string, cwd?: string): number {
   const ffprobe = getFfprobeBin();
   const name = getFileName(path, undefined, cwd);
 
-  const stdout = runSync(ffprobe, [
+  const stdout = runSync(
+    ffprobe,
+    [
       "-v",
       "error",
       "-show_entries",

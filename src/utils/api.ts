@@ -1,31 +1,30 @@
-import { createProcessExitAbort } from "./process"
-import { resolveRoot } from "./path";
-import { execa, type ResultPromise } from "execa";
-import { getPoetryBin } from "./dependencies";
-import { getConfigurationKey } from "./configuration";
-import { sleep } from './promise';
 import { type SpotiApiConfiguration } from "../types/configuration";
-import { once, trimEnd } from 'lodash-es';
-import fetch from 'node-fetch';
+import { getConfigurationKey } from "./configuration";
 import { isDebuggingEnabled } from "./console";
+import { getPoetryBin } from "./dependencies";
+import { resolveRoot } from "./path";
+import { createProcessExitAbort } from "./process";
+import { sleep } from "./promise";
+import { execa, type ResultPromise } from "execa";
+import { once, trimEnd } from "lodash-es";
+import fetch from "node-fetch";
 
-const API_ENTRY = 'api.main:api';
+const API_ENTRY = "api.main:api";
 
 export const API_ENDPOINT = {
-  health: '/health',
-  analyze: '/analyze',
+  health: "/health",
+  analyze: "/analyze",
 } as const;
 
-export const API_DEFAULTS: Required<Omit<SpotiApiConfiguration, 'enabled'>> = {
-  host: '127.0.0.1',
+export const API_DEFAULTS: Required<Omit<SpotiApiConfiguration, "enabled">> = {
+  host: "127.0.0.1",
   max: 4,
-  model: 'maest' as const,
+  model: "maest" as const,
   percentile: 0.66,
   port: 8000,
   sample: 20,
   timeout: 30_000,
 };
-
 
 const { setApiUrl, getApiUrl } = (() => {
   let url: string = `http://${API_DEFAULTS.host}:${API_DEFAULTS.port}`;
@@ -36,17 +35,14 @@ const { setApiUrl, getApiUrl } = (() => {
 
   const getApiUrl = (): string => {
     return url;
-  }
+  };
 
   return { setApiUrl, getApiUrl };
 })();
 
-async function waitForStartup(
-  base: string,
-  timeout: number,
-): Promise<void> {
+async function waitForStartup(base: string, timeout: number): Promise<void> {
   const deadline = Date.now() + timeout;
-  const health = new URL(`${trimEnd(base, '/')}${API_ENDPOINT.health}`);
+  const health = new URL(`${trimEnd(base, "/")}${API_ENDPOINT.health}`);
 
   while (Date.now() < deadline) {
     try {
@@ -62,32 +58,29 @@ async function waitForStartup(
     await sleep(200);
   }
 
-  throw new Error(
-    `API failed to start within ${timeout}ms.`,
-  );
+  throw new Error(`API failed to start within ${timeout}ms.`);
 }
 
-async function catchEarlyExit<TProcess extends ResultPromise<{ stdio?: 'inherit' }>>(api: TProcess): Promise<void> {
+async function catchEarlyExit<
+  TProcess extends ResultPromise<{ stdio?: "inherit" }>,
+>(api: TProcess): Promise<void> {
   return api.then(
     () => {
-      throw new Error('API exited unexpectedly.');
+      throw new Error("API exited unexpectedly.");
     },
     (error) => {
-      throw new Error(
-        `API startup failed: ${error.message}`,
-        { cause: error },
-      );
-    },
+      throw new Error(`API startup failed: ${error.message}`, { cause: error });
+    }
   );
 }
 
 export const startApi = once(async (): Promise<[string, () => boolean]> => {
-  const host = getConfigurationKey('api.host') ?? API_DEFAULTS.host;
-  const port = getConfigurationKey('api.port') ?? API_DEFAULTS.port;
-  const timeout = getConfigurationKey('api.timeout') ?? API_DEFAULTS.timeout;
+  const host = getConfigurationKey("api.host") ?? API_DEFAULTS.host;
+  const port = getConfigurationKey("api.port") ?? API_DEFAULTS.port;
+  const timeout = getConfigurationKey("api.timeout") ?? API_DEFAULTS.timeout;
   const poetry = getPoetryBin();
   const abort = createProcessExitAbort();
-  const debugging = isDebuggingEnabled('api');
+  const debugging = isDebuggingEnabled("api");
   const base = `http://${host}:${port}`;
 
   setApiUrl(base);
@@ -95,31 +88,28 @@ export const startApi = once(async (): Promise<[string, () => boolean]> => {
   const api = execa(
     poetry,
     [
-      'run',
-      'uvicorn',
+      "run",
+      "uvicorn",
       API_ENTRY,
-      '--host',
+      "--host",
       host,
-      '--port',
+      "--port",
       `${port}`,
-      '--no-access-log',
+      "--no-access-log",
     ],
     {
       cleanup: true,
       cancelSignal: abort.signal,
       cwd: resolveRoot(),
-      stdio: debugging ? 'inherit' : undefined,
+      stdio: debugging ? "inherit" : undefined,
       killDescendants: true,
       windowsHide: true,
-    },
+    }
   );
 
   const done = (): boolean => api.kill();
 
-  await Promise.race([
-    waitForStartup(base, timeout),
-    catchEarlyExit(api),
-  ]);
+  await Promise.race([waitForStartup(base, timeout), catchEarlyExit(api)]);
 
   return [base, done];
 });

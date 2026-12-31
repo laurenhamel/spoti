@@ -400,7 +400,7 @@ const DISCOGS_400_GENRES = [
   "Stage & Screen---Score",
   "Stage & Screen---Soundtrack",
   "Stage & Screen---Theme",
-]
+];
 
 /** @see {@link https://github.com/palonso/MAEST/blob/b667d608380b7e32dde28939fd2f09bbc8cf5e8c/models/discogs_labels.py#L404} */
 const DISCOGS_519_GENRES = [
@@ -923,12 +923,15 @@ const DISCOGS_519_GENRES = [
   "Stage & Screen---Score",
   "Stage & Screen---Soundtrack",
   "Stage & Screen---Theme",
-]
+];
 
 /**
  * Filters a list of Discogs-like `{genre}---{style}` genres to only supported standard labels
  */
-function filterDiscogsGenres(list: string[], format: 400 | 519 = 519): string[] {
+function filterDiscogsGenres(
+  list: string[],
+  format: 400 | 519 = 519
+): string[] {
   const labels: Record<400 | 519, string[]> = {
     400: DISCOGS_400_GENRES,
     519: DISCOGS_519_GENRES,
@@ -936,13 +939,17 @@ function filterDiscogsGenres(list: string[], format: 400 | 519 = 519): string[] 
 
   const collection = labels[format];
 
-  return list.filter(item => collection.includes(item));
+  return list.filter((item) => collection.includes(item));
 }
 
 /**
  * Converts a genre and style list to a list of standard `{genre}---{style}` labels
  */
-export function getDiscogsGenres(genres: string[], styles: string[], format:  400 | 519 = 519): string[] {
+export function getDiscogsGenres(
+  genres: string[],
+  styles: string[],
+  format: 400 | 519 = 519
+): string[] {
   const list: string[] = [];
 
   for (const genre of genres) {

@@ -226,7 +226,10 @@ async function searchLastfm<
 
 async function searchDiscogs<
   TOptions extends SpotiOptions & { cache?: boolean },
->(item: Spotify.Item, _options?: TOptions): Promise<Discogs.Release | undefined> {
+>(
+  item: Spotify.Item,
+  _options?: TOptions
+): Promise<Discogs.Release | undefined> {
   const enabled = defaultTo<boolean>(
     getConfigurationKey("discogs.enabled"),
     true
@@ -235,13 +238,13 @@ async function searchDiscogs<
   if (!enabled) return;
 
   const { artists, name: track } = item.item;
-  const artist = map(artists, "name")[0]
+  const artist = map(artists, "name")[0];
 
   try {
-      const { results } = await DiscogsApi.searchTrack<Discogs.ReleaseResults>({
-        track,
-        artist
-      });
+    const { results } = await DiscogsApi.searchTrack<Discogs.ReleaseResults>({
+      track,
+      artist,
+    });
 
     return results[0];
   } catch (e) {

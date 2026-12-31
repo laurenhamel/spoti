@@ -37,9 +37,13 @@ export function createProcessExitAbort(): AbortController {
   return controller;
 }
 
-export function runSync(cmd: string, args: string[], options?: SpawnSyncOptions): string {
-  const command = `${cmd} ${args.join(' ')}`.trim();
-  
+export function runSync(
+  cmd: string,
+  args: string[],
+  options?: SpawnSyncOptions
+): string {
+  const command = `${cmd} ${args.join(" ")}`.trim();
+
   const { stdout, stderr, status } = spawnSync(
     cmd,
     args,
