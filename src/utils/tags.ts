@@ -461,7 +461,7 @@ export async function addTrackTags<
   const stop = Performance.start(addTrackTags.name);
   
   const progress = new Progress({
-    label: "Tagging…",
+    label: "Tagging your music library…",
     total: items.length,
     color: chalk.blue,
   });
@@ -473,6 +473,7 @@ export async function addTrackTags<
   const dispatch = pool(25);
   const conversions = await dispatch(tasks);
   progress.done();
+  progress.remove();
   stop();
 
   return conversions;

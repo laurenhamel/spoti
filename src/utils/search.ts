@@ -180,7 +180,7 @@ export function findBestSearchResult<TOptions extends SpotiOptions>(
 
 async function searchYoutube<
   TOptions extends SpotiOptions & { cache?: boolean },
->(item: Spotify.Item, options?: TOptions): Promise<Youtube.Song | undefined> {
+>(item: Spotify.Item, options?: TOptions, progress?: () => void): Promise<Youtube.Song | undefined> {
   const { artists, name } = item.item;
   const artist = artists[0].name;
   const query = [artist, name].join(" ").trim();
@@ -195,18 +195,23 @@ async function searchYoutube<
     const error = e as Error;
     isDebuggingEnabled("search", "search:youtube", "youtube") &&
       console.error(chalk.dim(error));
+  } finally {
+    progress?.();
   }
 }
 
 async function searchLastfm<
   TOptions extends SpotiOptions & { cache?: boolean },
->(item: Spotify.Item, _options?: TOptions): Promise<Lastfm.Track | undefined> {
+>(item: Spotify.Item, options?: TOptions, progress?: () => void): Promise<Lastfm.Track | undefined> {
   const enabled = defaultTo<boolean>(
     getConfigurationKey("lastfm.enabled"),
     true
   );
 
-  if (!enabled) return;
+  if (!enabled) {
+    progress?.();
+    return;
+  }
 
   const { artists, name: track } = item.item;
   const artist = map(artists, "name").join(", ");
@@ -222,6 +227,8 @@ async function searchLastfm<
     const error = e as Error;
     isDebuggingEnabled("search", "search:lastfm", "lastfm") &&
       console.error(chalk.dim(error));
+  } finally {
+    progress?.();
   }
 }
 
@@ -229,14 +236,18 @@ async function searchDiscogs<
   TOptions extends SpotiOptions & { cache?: boolean },
 >(
   item: Spotify.Item,
-  _options?: TOptions
+  options?: TOptions,
+  progress?: () => void,
 ): Promise<Discogs.Release | undefined> {
   const enabled = defaultTo<boolean>(
     getConfigurationKey("discogs.enabled"),
     true
   );
 
-  if (!enabled) return;
+  if (!enabled) {
+    progress?.();
+    return;
+  }
 
   const { artists, name: track } = item.item;
   const artist = map(artists, "name")[0];
@@ -253,6 +264,8 @@ async function searchDiscogs<
     const error = e as Error;
     isDebuggingEnabled("search", "search:discogs", "discogs") &&
       console.error(chalk.dim(error));
+  } finally {
+    progress?.();
   }
 }
 
@@ -260,14 +273,18 @@ async function searchMusicbrainz<
   TOptions extends SpotiOptions & { cache?: boolean },
 >(
   item: Lastfm.Track,
-  _options?: TOptions
+  options?: TOptions,
+  progress?: () => void,
 ): Promise<Musicbrainz.Recording | undefined> {
   const enabled = defaultTo<boolean>(
     getConfigurationKey("musicbrainz.enabled"),
     true
   );
 
-  if (!enabled) return;
+  if (!enabled) {
+    progress?.();
+    return;
+  }
 
   const { mbid: id } = item?.track ?? {};
 
@@ -282,7 +299,11 @@ async function searchMusicbrainz<
       const error = e as Error;
       isDebuggingEnabled("search", "search:musicbrainz", "musicbrainz") &&
         console.error(chalk.dim(error));
+    } finally {
+      progress?.();
     }
+  } else {
+    progress?.();
   }
 }
 
@@ -309,14 +330,28 @@ export async function searchSong<
   options?: TOptions,
   progress?: () => void
 ): Promise<SearchResult> {
+  const track = item.item;
+  const artist = map(track.artists, 'name').join(', ');
+  const title = track.name;
+  const label = `${artist} - ${title}`.trim();
+
+  const searching = new Progress({
+    label,
+    total: 1,
+    color: chalk.yellow.dim,
+  });
+
   const cached = findSearchResult(item, options);
 
   if (cached) {
+    searching.increment();
+    searching.done();
+    searching.remove();
     progress?.();
     return cached;
   }
 
-  const track = item.item;
+  searching.total = 4;
 
   const [youtube, lastfm, discogs] = await drain([
     () => searchYoutube(item, options, () => searching.increment()),
@@ -324,14 +359,20 @@ export async function searchSong<
     () => searchDiscogs(item, options, () => searching.increment()),
   ]);
 
-  const musicbrainz = lastfm
-    ? await searchMusicbrainz(lastfm, options)
-    : undefined;
+  let musicbrainz: Awaited<ReturnType<typeof searchMusicbrainz>> | undefined;
+
+  if (lastfm) {
+  musicbrainz = await searchMusicbrainz(lastfm, options, () => searching.increment());
+  } else {
+    searching.increment();
+  }
 
   const search = { track, youtube, lastfm, discogs, musicbrainz };
 
   cacheSearchResult(item, search);
   progress?.();
+  searching.done();
+  searching.remove();
   return search;
 }
 

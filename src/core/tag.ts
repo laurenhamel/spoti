@@ -7,6 +7,7 @@ import { reportDry, reportManifest } from "../utils/console";
 import { prepareTracks } from "../utils/downloads";
 import { Library } from "../utils/library";
 import { Performance } from "../utils/performance";
+import { Progress } from "../utils/progress";
 import { searchSongs } from "../utils/search";
 import { addTrackTags } from "../utils/tags";
 import chalk from "chalk";
@@ -33,7 +34,7 @@ export const tag: ActionHandler<TagArguments, TagOptions> = async <
 ) => {
   const options = await mergeOptions(TAG_DEFAULTS, config);
   const { index, manifest } = await Library.index(file, options, {
-    label: "Scanning…",
+    label: "Scanning your music library…",
     color: chalk.blue,
   });
 
@@ -41,7 +42,16 @@ export const tag: ActionHandler<TagArguments, TagOptions> = async <
     item: { ...track, library },
   })) as MaybeLibraryFile<Spotify.Item>[];
 
-  const results = await searchSongs(items, options);
+  const searching = new Progress({
+    label: "Searching songs in your music library…",
+    total: items.length,
+    color: chalk.yellow,
+  });
+
+  const results = await searchSongs(items, options, () => searching.increment());
+  searching.done();
+  searching.remove();
+
   const targets = prepareTracks(map(items, "item"), results, options);
   const tags = await addTrackTags(targets, options);
 

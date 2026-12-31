@@ -37,11 +37,21 @@ export const rename: ActionHandler<RenameArguments, RenameOptions> = async <
   });
 
   const items = map(index, "track").map((item) => ({ item })) as Spotify.Item[];
-  const results = await searchSongs(items, options);
+
+  const searching = new Progress({
+    label: "Searching songs in your music library…",
+    total: items.length,
+    color: chalk.yellow,
+  });
+
+  const results = await searchSongs(items, options, () => searching.increment());
+  searching.done();
+  searching.remove();
+
   const targets = prepareTracks(map(index, "track"), results, options);
 
   const progress = new Progress({
-    label: "Renaming",
+    label: "Renaming songs in your music library…",
     total: targets.length,
     color: chalk.blue,
   });
@@ -93,6 +103,7 @@ export const rename: ActionHandler<RenameArguments, RenameOptions> = async <
   });
 
   progress.done();
+  progress.remove();
   console.log();
   console.log(chalk.bold("Summary:"));
   // prettier-ignore

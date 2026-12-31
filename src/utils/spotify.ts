@@ -474,7 +474,7 @@ export async function getSpotifyTracks<TOptions extends SpotiOptions>(
   options?: TOptions
 ): Promise<Spotify.Track[]> {
   const progress = new Progress({
-    label: "Fetching tracks…",
+    label: "Fetching Spotify track data…",
     total: ids.length,
     color: chalk.yellow,
   });
@@ -484,6 +484,7 @@ export async function getSpotifyTracks<TOptions extends SpotiOptions>(
   );
 
   progress.done();
+  progress.remove();
 
   return results;
 }
@@ -510,7 +511,7 @@ export async function searchSpotifyTracks<TOptions extends SpotiOptions>(
   options?: TOptions
 ): Promise<Spotify.Track[]> {
   const progress = new Progress({
-    label: "Searching Spotify…",
+    label: "Searching tracks on Spotify…",
     total: files.length,
     color: chalk.yellow,
   });
@@ -522,6 +523,7 @@ export async function searchSpotifyTracks<TOptions extends SpotiOptions>(
   );
 
   progress.done();
+  progress.remove();
 
   return results;
 }

@@ -26,7 +26,7 @@ import { mergeAndConcat } from "./helpers";
 import { Metadata } from "./metadata";
 import { getFileName, getFilePath } from "./path";
 import { Progress } from "./progress";
-import { pool, Deferred, sleep } from "./promise";
+import { pool, Deferred } from "./promise";
 import { searchType } from "./search";
 import {
   getSpotifyTracks,
@@ -35,7 +35,7 @@ import {
 } from "./spotify";
 import { generateTrackTag } from "./tags";
 import chalk from "chalk";
-import { find, get, isNil, noop, uniqBy, set, isObject, map } from "lodash-es";
+import { find, get, isNil, uniqBy, set, isObject, map } from "lodash-es";
 import id3, { type Tags } from "node-id3";
 import {
   createWriteStream,
@@ -94,6 +94,7 @@ export class Library {
       const scope = createLabel("library");
       this.files.forEach((file) => console.log(scope, file));
     }
+
     return this.mounted;
   }
 
@@ -141,12 +142,9 @@ export class Library {
     quiet: boolean = false
   ): Promise<LibraryItem[]> {
     const progress = quiet
-      ? {
-          increment: noop,
-          done: noop,
-        }
+      ? undefined
       : new Progress({
-          label: "Mounting…",
+          label: "Mounting your music library…",
           total: files.length,
           color: chalk.blue,
         });
@@ -155,13 +153,16 @@ export class Library {
 
     const tasks = files.map((file) => async () => {
       const result = this.parse(file);
-      progress.increment();
+      progress?.increment();
       return result;
     });
 
     const metadata = await dispatch(tasks);
 
-    progress.done();
+    if (progress) {
+      progress.done();
+      progress.remove();
+    }
 
     return metadata;
   }
@@ -823,6 +824,7 @@ export class Library {
       : undefined;
 
     const index: LibraryIndex = [];
+    const scope = createLabel("index");
 
     const ids: {
       file: LibraryFile;
@@ -851,15 +853,22 @@ export class Library {
         id ? ids.push({ file, id }) : files.push(file);
       }
 
+      if (this.options.verbose) {
+        console.log(scope, file.file);
+      }
+
       scanning?.increment();
       progress.increment();
       progress.done();
-      await sleep(100);
       progress.remove();
     });
 
     await dispatch(tasks);
-    scanning?.done();
+
+    if (scanning) {
+      scanning.done();
+      scanning.remove();
+    }
 
     const known = await getSpotifyTracks(map(ids, "id"), options);
 
