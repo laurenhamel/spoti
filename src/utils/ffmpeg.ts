@@ -8,8 +8,8 @@ export function convertFileFormat(src: string, dest: string, cwd?: string, type:
 
   const ffmpeg = getFfmpegBin();
   const codec = type === "video" ? "v" : "a";
-  const input = '"' + getFileName(src, undefined, cwd).replace(/"/g, '\\"') + '"';
-  const output = '"' + getFileName(dest, undefined, cwd).replace(/"/g, '\\"') + '"';
+  const input = getFileName(src, undefined, cwd);
+  const output = getFileName(dest, undefined, cwd);
   
   runSync(ffmpeg, [
       "-i",
@@ -22,7 +22,7 @@ export function convertFileFormat(src: string, dest: string, cwd?: string, type:
       "0",
       output,
     ], {
-    encoding: "utf-8",
     cwd,
+    stdio: ["ignore", "pipe", "pipe"],
   });
   }

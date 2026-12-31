@@ -7,7 +7,7 @@ export function getFileDuration(path: string, cwd?: string): number {
   if (!existsSync(path)) return 0;
 
   const ffprobe = getFfprobeBin();
-  const name = '"' + getFileName(path, undefined, cwd).replace(/"/g, '\\"') + '"';
+  const name = getFileName(path, undefined, cwd);
 
   const stdout = runSync(ffprobe, [
       "-v",
@@ -19,7 +19,8 @@ export function getFileDuration(path: string, cwd?: string): number {
       `${name}`,
     ],
     {
-      cwd
+      cwd,
+      stdio: ["ignore", "pipe", "pipe"],
     }
   );
 
