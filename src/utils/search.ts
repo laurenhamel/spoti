@@ -16,7 +16,7 @@ import { getConfigurationKey } from "./configuration";
 import { isDebuggingEnabled } from "./console";
 import { Performance } from './performance';
 import { Progress } from "./progress";
-import { drain } from "./promise";
+import { drain, pool } from "./promise";
 import chalk from "chalk";
 import Fuse from "fuse.js";
 import { defaultTo, find, map, sum } from "lodash-es";
@@ -318,10 +318,10 @@ export async function searchSong<
 
   const track = item.item;
 
-  const [youtube, lastfm, discogs] = await Promise.all([
-    searchYoutube(item, options),
-    searchLastfm(item, options),
-    searchDiscogs(item, options),
+  const [youtube, lastfm, discogs] = await drain([
+    () => searchYoutube(item, options, () => searching.increment()),
+    () => searchLastfm(item, options, () => searching.increment()),
+    () => searchDiscogs(item, options, () => searching.increment()),
   ]);
 
   const musicbrainz = lastfm
@@ -341,10 +341,12 @@ export async function searchSongs<TOptions extends SpotiOptions>(
   progress?: () => void
 ): Promise<SearchResult[]> {
   const stop = Performance.start(searchSongs.name);
+  
+  const dispatch = pool(25);
 
-  const results = await drain(
-    items.map((item) => () => searchSong(item, options, progress))
-  );
+  const tasks = items.map((item) => () => searchSong(item, options, progress));
+
+  const results = await dispatch(tasks);
 
   stop();
 

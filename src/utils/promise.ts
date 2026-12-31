@@ -1,6 +1,6 @@
 import type {
+  AwaitedPromiseCallbacks,
   PromiseCallback,
-  PromiseCallbackReturnTypeArray,
   RetryHandlers,
 } from "../types/promise";
 import { createProcessExitAbort } from "./process";
@@ -38,13 +38,13 @@ export class Deferred<TResponse = void> {
 }
 
 export async function drain<TCallbacks extends PromiseCallback[]>(
-  callbacks: TCallbacks
-): Promise<PromiseCallbackReturnTypeArray<TCallbacks>> {
+  callbacks: [...TCallbacks]
+): Promise<AwaitedPromiseCallbacks<TCallbacks>> {
   const controller = createProcessExitAbort();
   const { signal } = controller;
   const promises = callbacks.map((callback) => callback(signal));
   const results = await Promise.all(promises);
-  return results as PromiseCallbackReturnTypeArray<TCallbacks>;
+  return results as AwaitedPromiseCallbacks<TCallbacks>;
 }
 
 export function pool(

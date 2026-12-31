@@ -14,8 +14,10 @@ export type PromiseCallback<TReturn = unknown> = (
 export type PromiseCallbackReturnType<TCallback extends PromiseCallback> =
   Awaited<ReturnType<TCallback>>;
 
-export type PromiseCallbackReturnTypeArray<
-  TCallbacks extends PromiseCallback[],
-> = {
-  [TIndex in keyof TCallbacks]: PromiseCallbackReturnType<TCallbacks[TIndex]>;
+export type AwaitedPromiseCallbacks<TCallbacks extends readonly PromiseCallback[]> = {
+  [TKey in keyof TCallbacks]: TCallbacks[TKey] extends (
+    signal: AbortSignal
+  ) => infer TReturn
+    ? Awaited<TReturn>
+    : never;
 };
