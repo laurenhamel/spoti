@@ -19,6 +19,7 @@ import { cache } from "./cache";
 import { getConfigurationKey } from "./configuration";
 import { getDiscogsGenres } from "./discogs";
 import { mergeAndConcat } from "./helpers";
+import { Performance } from "./performance";
 import { Progress } from "./progress";
 import chalk from "chalk";
 import {
@@ -457,6 +458,8 @@ export async function addTrackTags<
   TSource extends DownloadTarget | DownloadResult,
   TOptions extends SpotiOptions & { dry?: boolean },
 >(items: TSource[], options?: TOptions): Promise<TaggingResult<TSource>[]> {
+  const stop = Performance.start(addTrackTags.name);
+  
   const progress = new Progress({
     label: "Tagging…",
     total: items.length,
@@ -470,5 +473,7 @@ export async function addTrackTags<
   const dispatch = pool(25);
   const conversions = await dispatch(tasks);
   progress.done();
+  stop();
+
   return conversions;
 }

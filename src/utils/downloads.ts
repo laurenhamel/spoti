@@ -15,6 +15,7 @@ import { Audio } from "../utils/audio";
 import { createLabel, silenceWarnings } from "./console";
 import { Format } from "./format";
 import { Library } from "./library";
+import { Performance } from './performance';
 import { Progress } from "./progress";
 import { pool } from "./promise";
 import chalk from "chalk";
@@ -208,10 +209,16 @@ export function prepareTracks<TOptions extends SpotiOptions>(
   results: SearchResult[],
   options?: TOptions
 ): DownloadTarget[] {
-  return data.flatMap((track, i) => {
+  const stop = Performance.start(prepareTracks.name);
+
+  const prepared = data.flatMap((track, i) => {
     const search = [results[i]];
     return prepareTrack(track, search, options);
   });
+
+  stop();
+
+  return prepared;
 }
 
 export const preparePlaylist: DownloadPreparerOf<Spotify.Type.PLAYLIST> = (

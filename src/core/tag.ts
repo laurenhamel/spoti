@@ -6,6 +6,7 @@ import { mergeOptions } from "../utils/action";
 import { reportDry, reportManifest } from "../utils/console";
 import { prepareTracks } from "../utils/downloads";
 import { Library } from "../utils/library";
+import { Performance } from "../utils/performance";
 import { searchSongs } from "../utils/search";
 import { addTrackTags } from "../utils/tags";
 import chalk from "chalk";
@@ -57,4 +58,6 @@ export const tag: ActionHandler<TagArguments, TagOptions> = async <
   });
 
   reportDry(options);
+
+  Performance.log();
 };

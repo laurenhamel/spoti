@@ -14,6 +14,7 @@ import { type SearchOf, type SearchResult } from "../types/search";
 import { cache } from "./cache";
 import { getConfigurationKey } from "./configuration";
 import { isDebuggingEnabled } from "./console";
+import { Performance } from './performance';
 import { Progress } from "./progress";
 import { drain } from "./promise";
 import chalk from "chalk";
@@ -339,9 +340,13 @@ export async function searchSongs<TOptions extends SpotiOptions>(
   options?: TOptions,
   progress?: () => void
 ): Promise<SearchResult[]> {
+  const stop = Performance.start(searchSongs.name);
+
   const results = await drain(
     items.map((item) => () => searchSong(item, options, progress))
   );
+
+  stop();
 
   return results;
 }
